@@ -1,0 +1,16 @@
+# Decision log
+
+Append-only. One entry per decision. Status: Proposed, Accepted, Superseded.
+
+| ID | Date | Decision | Status |
+|---|---|---|---|
+| D-001 | 2026-12-20 | `scoreAssessment` takes `careDecision` as a third argument; care decision is scored by direct rule lookup, not extraction. | Proposed |
+| D-002 | 2026-12-20 | Extraction depends on an injected `CandidateClassifier` interface. The engine stays pure; Ella supplies the Bedrock implementation. | Proposed |
+| D-003 | 2026-12-20 | Persist extractor output, `extractorVersion` and `rubricVersion` per result. Reproducibility means re-scoring stored validated actions. | Proposed |
+| D-004 | 2026-12-20 | `needs_review` scores 0 points, is reported separately and is never counted as `detected`. On a critical item it yields an `unconfirmed` flag. | Proposed |
+| D-005 | 2026-12-20 | Critical safety flags are evaluated separately and do not deduct from the numeric score. | Proposed |
+| D-006 | 2026-12-20 | The test-fixture list in the implementation plan (section 6) is authoritative over the repo tree. | Proposed |
+| D-007 | 2026-12-20 | Repo is public for the hackathon, so `rubric.json` is publicly readable. Accepted for the demo; revisit before any real use. | Proposed |
+| D-008 | 2026-12-20 | Branching: feature branches into `develop` (1 review); `develop` into `main` (1 approval, no direct pushes). | Proposed |
+| D-009 | 2026-12-20 | License: MIT (OSI-approved). | Proposed |
+| D-010 | 2026-12-20 | Critical-item trigger type is `actions_not_detected` with `mode: any \| all`, replacing the single-action trigger (needed for CS-02). | Proposed |
