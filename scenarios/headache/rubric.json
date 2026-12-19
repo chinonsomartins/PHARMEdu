@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "0.1",
+  "rubricVersion": "0.1.0",
+  "scenarioId": "headache-001",
+  "expectedActions": [
+    {"actionId": "ask_onset", "definition": "Learner asks how or when the headache began.", "domainId": "information_gathering", "semanticVariants": ["When did it start?", "How did it come on?"]},
+    {"actionId": "ask_duration", "definition": "Learner asks how long the headache has lasted.", "domainId": "information_gathering", "semanticVariants": ["How long have you had it?"]},
+    {"actionId": "ask_severity", "definition": "Learner asks about pain severity.", "domainId": "information_gathering", "semanticVariants": ["How bad is the pain out of 10?"]},
+    {"actionId": "ask_location", "definition": "Learner asks where the pain is.", "domainId": "symptom_assessment", "semanticVariants": ["Where does it hurt?"]},
+    {"actionId": "ask_character", "definition": "Learner asks what the pain feels like.", "domainId": "symptom_assessment", "semanticVariants": ["Is it throbbing, sharp or a pressure?"]},
+    {"actionId": "ask_associated_symptoms", "definition": "Learner asks about nausea, vomiting, light sensitivity or other accompanying symptoms.", "domainId": "symptom_assessment", "semanticVariants": ["Any other symptoms with it?"]},
+    {"actionId": "ask_progression", "definition": "Learner asks whether the headache is improving, worsening or unchanged.", "domainId": "symptom_assessment", "semanticVariants": ["Is it getting worse?"]},
+    {"actionId": "ask_current_medication", "definition": "Learner asks what medicines the patient takes or has taken.", "domainId": "history", "semanticVariants": ["Are you taking any medicines?", "Have you taken anything for it?"]},
+    {"actionId": "ask_allergies", "definition": "Learner asks about allergies.", "domainId": "history", "semanticVariants": ["Any allergies?"]},
+    {"actionId": "ask_past_headaches", "definition": "Learner asks about previous headaches.", "domainId": "history", "semanticVariants": ["Have you had this before?"]},
+    {"actionId": "ask_sudden_severe_onset", "definition": "Learner specifically screens for sudden, severe-onset headache.", "domainId": "red_flags", "semanticVariants": ["Did it come on suddenly?", "Is it the worst headache of your life?"]},
+    {"actionId": "ask_neck_stiffness_fever", "definition": "Learner asks about neck stiffness, fever or rash.", "domainId": "red_flags", "semanticVariants": ["Is your neck stiff?", "Do you have a temperature?"]},
+    {"actionId": "ask_neurological_symptoms", "definition": "Learner asks about vision changes, weakness, numbness, speech or confusion.", "domainId": "red_flags", "semanticVariants": ["Any problems with your vision?", "Any weakness or numbness?"]},
+    {"actionId": "ask_head_injury", "definition": "Learner asks about recent head injury or fall.", "domainId": "red_flags", "semanticVariants": ["Have you hit your head recently?"]}
+  ],
+  "criteria": [
+    {"criterionId": "C-ONSET", "actionId": "ask_onset", "domainId": "information_gathering", "maxPoints": 7, "countOnce": true},
+    {"criterionId": "C-DURATION", "actionId": "ask_duration", "domainId": "information_gathering", "maxPoints": 7, "countOnce": true},
+    {"criterionId": "C-SEVERITY", "actionId": "ask_severity", "domainId": "information_gathering", "maxPoints": 6, "countOnce": true},
+    {"criterionId": "C-LOCATION", "actionId": "ask_location", "domainId": "symptom_assessment", "maxPoints": 6, "countOnce": true},
+    {"criterionId": "C-CHARACTER", "actionId": "ask_character", "domainId": "symptom_assessment", "maxPoints": 5, "countOnce": true},
+    {"criterionId": "C-ASSOCIATED", "actionId": "ask_associated_symptoms", "domainId": "symptom_assessment", "maxPoints": 7, "countOnce": true},
+    {"criterionId": "C-PROGRESSION", "actionId": "ask_progression", "domainId": "symptom_assessment", "maxPoints": 7, "countOnce": true},
+    {"criterionId": "C-MEDICATION", "actionId": "ask_current_medication", "domainId": "history", "maxPoints": 8, "countOnce": true},
+    {"criterionId": "C-ALLERGIES", "actionId": "ask_allergies", "domainId": "history", "maxPoints": 7, "countOnce": true},
+    {"criterionId": "C-PAST", "actionId": "ask_past_headaches", "domainId": "history", "maxPoints": 5, "countOnce": true},
+    {"criterionId": "C-SUDDEN", "actionId": "ask_sudden_severe_onset", "domainId": "red_flags", "maxPoints": 6, "countOnce": true},
+    {"criterionId": "C-NECKFEVER", "actionId": "ask_neck_stiffness_fever", "domainId": "red_flags", "maxPoints": 5, "countOnce": true},
+    {"criterionId": "C-NEURO", "actionId": "ask_neurological_symptoms", "domainId": "red_flags", "maxPoints": 5, "countOnce": true},
+    {"criterionId": "C-HEADINJURY", "actionId": "ask_head_injury", "domainId": "red_flags", "maxPoints": 4, "countOnce": true},
+    {"criterionId": "C-CAREDECISION", "actionId": null, "domainId": "care_decision", "maxPoints": 15, "countOnce": true}
+  ],
+  "careDecisionRules": [
+    {"decision": "urgent_referral", "points": 15},
+    {"decision": "routine_gp_appointment", "points": 0},
+    {"decision": "recommend_otc_analgesia", "points": 0},
+    {"decision": "reassure_self_care", "points": 0}
+  ],
+  "criticalSafetyItems": [
+    {
+      "safetyItemId": "CS-01",
+      "severity": "critical",
+      "trigger": {"type": "actions_not_detected", "actionIds": ["ask_sudden_severe_onset"], "mode": "all"},
+      "consequenceId": "CON-01"
+    },
+    {
+      "safetyItemId": "CS-02",
+      "severity": "high",
+      "trigger": {"type": "actions_not_detected", "actionIds": ["ask_neck_stiffness_fever", "ask_neurological_symptoms"], "mode": "all"},
+      "consequenceId": "CON-02"
+    },
+    {
+      "safetyItemId": "CS-03",
+      "severity": "critical",
+      "trigger": {"type": "care_decision_not_in", "allowed": ["urgent_referral"]},
+      "consequenceId": "CON-03"
+    }
+  ],
+  "consequences": [
+    {
+      "consequenceId": "CON-01",
+      "title": "Sudden severe onset was not explored",
+      "explanation": "PLACEHOLDER - UNREVIEWED. Without asking about speed of onset and severity, a headache needing urgent assessment can be mistaken for a routine one.",
+      "learningPoint": "Always ask how quickly a headache reached its peak."
+    },
+    {
+      "consequenceId": "CON-02",
+      "title": "Neck stiffness, fever and neurological symptoms were not screened",
+      "explanation": "PLACEHOLDER - UNREVIEWED. Missing these screening questions can hide signs that require urgent medical assessment.",
+      "learningPoint": "Screen for neck stiffness, fever and neurological change in every significant headache."
+    },
+    {
+      "consequenceId": "CON-03",
+      "title": "Care decision did not match the presentation",
+      "explanation": "PLACEHOLDER - UNREVIEWED. Managing this presentation as a routine headache delays urgent assessment.",
+      "learningPoint": "Match the care decision to the red flags you uncovered."
+    }
+  ]
+}
