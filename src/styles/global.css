@@ -1,0 +1,744 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #071f68;
+  background: #59b5f3;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.welcome-screen, .login-screen {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 42px 22px;
+  background: #59b5f3;
+  isolation: isolate;
+}
+
+.welcome-content, .login-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 690px);
+  text-align: center;
+}
+
+.brand-lockup { display: flex; flex-direction: column; align-items: center; }
+.brand-icon-wrap { position: relative; width: 174px; height: 143px; display: grid; place-items: center; }
+.brand-mortar { width: 150px; height: 130px; overflow: visible; filter: drop-shadow(0 9px 8px rgba(5, 50, 130, .18)); }
+.brand-wordmark {
+  margin-top: -4px;
+  color: #071f68;
+  font-size: clamp(3.3rem, 8vw, 5.25rem);
+  line-height: .98;
+  letter-spacing: -5px;
+  font-weight: 900;
+  text-shadow: 0 3px 0 rgba(255,255,255,.12);
+}
+.brand-wordmark-blue { color: #0755c9; }
+.brand-lockup--compact .brand-icon-wrap { width: 130px; height: 105px; }
+.brand-lockup--compact .brand-mortar { width: 115px; height: 100px; }
+.brand-lockup--compact .brand-wordmark { font-size: clamp(2.7rem, 6vw, 4rem); letter-spacing: -3px; }
+
+.brand-spark { position: absolute; width: 12px; height: 23px; background: rgba(255,255,255,.88); border-radius: 8px; }
+.brand-spark--one { left: 7px; top: 35px; transform: rotate(-35deg); }
+.brand-spark--two { right: 5px; top: 39px; transform: rotate(35deg); }
+
+.welcome-tagline {
+  margin: 27px 0 30px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.78);
+  color: #071f68;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  font-weight: 750;
+  box-shadow: 0 5px 15px rgba(8, 65, 145, .07);
+}
+.welcome-actions { width: min(100%, 440px); display: grid; gap: 17px; }
+.primary-button, .secondary-button {
+  min-height: 68px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 13px 25px;
+  font-weight: 800;
+  font-size: 1.2rem;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.primary-button {
+  color: white;
+  border: 2px solid #0755c9;
+  background: linear-gradient(180deg, #0877ed 0%, #0645b9 100%);
+  box-shadow: 0 7px 0 rgba(5, 43, 130, .22), 0 13px 22px rgba(3, 53, 143, .19), inset 0 2px 2px rgba(255,255,255,.35);
+}
+.secondary-button {
+  color: #071f68;
+  border: 2px solid #071f68;
+  background: linear-gradient(180deg, #fff 0%, #eaf3ff 100%);
+  box-shadow: 0 6px 0 rgba(5, 43, 130, .16), 0 12px 20px rgba(3, 53, 143, .12), inset 0 2px 2px rgba(255,255,255,.9);
+}
+.primary-button:hover, .secondary-button:hover { transform: translateY(-3px); filter: brightness(1.04); }
+.primary-button:active, .secondary-button:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(5,43,130,.17); }
+.primary-button:focus-visible, .secondary-button:focus-visible, .back-pill:focus-visible, input:focus-visible, .back-to-welcome:focus-visible {
+  outline: 3px solid #fff; outline-offset: 4px;
+}
+.welcome-button { width: 100%; min-height: 76px; }
+.welcome-button .button-arrow { margin-left: auto; }
+.welcome-button span { flex: 0 0 auto; }
+.welcome-footnote { margin: 27px 0 0; color: rgba(7,31,104,.75); font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
+
+.ambient-cross { position: absolute; width: 46px; height: 46px; opacity: .55; animation: float 5s ease-in-out infinite; }
+.ambient-cross::before, .ambient-cross::after, .ambient-cross span::before {
+  content: ""; position: absolute; background: #1680e9; border-radius: 5px;
+}
+.ambient-cross::before { width: 15px; height: 46px; left: 15px; top: 0; }
+.ambient-cross::after { width: 46px; height: 15px; left: 0; top: 15px; }
+.ambient-cross--left { left: 14%; top: 27%; }
+.ambient-cross--right { right: 13%; top: 30%; transform: scale(1.2); animation-delay: -2s; }
+.ambient-cross--small { left: 22%; bottom: 25%; transform: scale(.58); opacity: .4; animation-delay: -1s; }
+.ambient-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.8); }
+.ambient-dot--one { top: 20%; left: 32%; }
+.ambient-dot--two { bottom: 21%; right: 27%; }
+
+.login-screen { padding-top: 34px; padding-bottom: 34px; }
+.back-pill {
+  position: absolute; z-index: 3; top: 30px; left: 32px;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 12px 20px; border: 1px solid rgba(255,255,255,.8); border-radius: 999px;
+  color: #071f68; background: rgba(255,255,255,.92); font-weight: 800;
+  box-shadow: 0 7px 16px rgba(5, 51, 130, .12); transition: transform .2s ease;
+}
+.back-pill:hover { transform: translateY(-2px); }
+.login-content { width: min(100%, 730px); }
+.login-card {
+  width: min(100%, 650px);
+  margin-top: 24px;
+  padding: 25px 38px 24px;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(237,246,255,.94));
+  box-shadow: 0 24px 50px rgba(5, 51, 130, .2), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.login-heading h1 { margin: 0; color: #071f68; font-size: clamp(2rem, 5vw, 2.65rem); font-weight: 900; letter-spacing: -.05em; }
+.login-heading p { margin: 5px 0 24px; color: #536486; font-size: 1rem; font-weight: 650; }
+.login-form { display: grid; gap: 15px; }
+.input-shell {
+  min-height: 60px; display: flex; align-items: center; gap: 14px;
+  padding: 0 18px; border: 2px solid #c8dcfb; border-radius: 20px;
+  color: #071f68; background: rgba(255,255,255,.72);
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.input-shell:focus-within { border-color: #287be2; background: #fff; box-shadow: 0 0 0 4px rgba(40,123,226,.12); }
+.input-shell input { min-width: 0; width: 100%; border: 0; outline: 0; color: #071f68; background: transparent; font-size: 1rem; font-weight: 600; }
+.input-shell input::placeholder { color: #91a2c1; opacity: 1; }
+.visibility-button { display: grid; place-items: center; padding: 5px; border: 0; color: #071f68; background: transparent; }
+.login-submit { width: 100%; min-height: 62px; margin-top: 3px; justify-content: center; }
+.login-submit svg { margin-left: auto; }
+.login-submit span { margin-left: auto; }
+.login-submit:disabled { opacity: .75; cursor: wait; }
+.or-divider { display: flex; align-items: center; gap: 14px; margin: 15px 0 12px; color: #64748b; }
+.or-divider span { height: 2px; flex: 1; background: #b7ccef; }
+.guest-button { width: 100%; min-height: 60px; font-size: 1.05rem; }
+.back-to-welcome { display: inline-flex; align-items: center; gap: 8px; margin: 18px auto 0; border: 0; color: #0755c9; background: transparent; font-weight: 750; }
+.form-error { margin: -3px 2px 0; color: #b42318; text-align: left; font-size: .85rem; font-weight: 650; }
+.page-enter { animation: pageEnter .65s cubic-bezier(.2,.75,.25,1) both; }
+
+@keyframes pageEnter { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -13px; } }
+
+@media (max-width: 640px) {
+  .welcome-screen { padding: 35px 20px; }
+  .brand-icon-wrap { width: 145px; height: 120px; }
+  .brand-mortar { width: 130px; height: 112px; }
+  .brand-wordmark { letter-spacing: -3px; }
+  .welcome-tagline { margin-top: 22px; padding: 11px 17px; }
+  .welcome-button { min-height: 66px; font-size: 1rem; gap: 13px; padding-inline: 19px; }
+  .welcome-footnote { max-width: 260px; line-height: 1.5; }
+  .back-pill { top: 16px; left: 16px; padding: 10px 14px; font-size: .9rem; }
+  .login-screen { padding: 90px 16px 30px; }
+  .brand-lockup--compact .brand-icon-wrap { width: 105px; height: 86px; }
+  .brand-lockup--compact .brand-mortar { width: 96px; height: 82px; }
+  .login-card { margin-top: 17px; padding: 23px 18px 20px; border-radius: 24px; }
+  .login-heading p { font-size: .86rem; line-height: 1.5; }
+  .input-shell { min-height: 56px; border-radius: 16px; }
+  .primary-button, .secondary-button { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+
+/* =========================================
+   PHARMEDU WELCOME PAGE - DESIGN REFINEMENT
+   ========================================= */
+
+/* Background */
+.welcome-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #59b5f3;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 25px 20px;
+}
+
+/* Large subtle background circles */
+.welcome-screen::before,
+.welcome-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.welcome-screen::before {
+  width: 390px;
+  height: 390px;
+  top: -195px;
+  left: -175px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.welcome-screen::after {
+  width: 430px;
+  height: 430px;
+  right: -175px;
+  bottom: -270px;
+  background: rgba(0, 75, 175, 0.045);
+}
+
+/* Central content */
+.welcome-content {
+  width: 100%;
+  max-width: 500px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Logo and mortar */
+.brand-icon-wrap {
+  width: 145px;
+  height: 112px;
+}
+
+.brand-mortar {
+  width: 125px;
+  height: 110px;
+}
+
+/* PharmEdu wordmark */
+.brand-wordmark {
+  margin-top: -2px;
+  font-size: clamp(3.1rem, 7vw, 4.5rem);
+  letter-spacing: -4px;
+  line-height: 1;
+}
+
+/* Tagline */
+.welcome-tagline {
+  width: min(100%, 365px);
+  margin: 25px 0 22px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(8, 65, 145, 0.06);
+}
+
+/* Button container */
+.welcome-actions {
+  width: min(100%, 312px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Both welcome buttons */
+.welcome-button {
+  position: relative;
+  width: 100%;
+  min-height: 58px;
+  height: 58px;
+  padding: 10px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+/* Keep button labels in the middle */
+.welcome-button span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  flex: none;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Left-side icons */
+.welcome-button > svg:first-child {
+  position: absolute;
+  left: 20px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Right-side arrows */
+.welcome-button .button-arrow {
+  position: absolute;
+  right: 19px;
+  margin-left: 0;
+  width: 20px;
+  height: 20px;
+}
+
+/* Primary button */
+.welcome-button.primary-button {
+  background: linear-gradient(
+    180deg,
+    #0877ed 0%,
+    #0645b9 100%
+  );
+  border: 2px solid #0755c9;
+  box-shadow:
+    0 5px 0 rgba(5, 43, 130, 0.22),
+    0 9px 15px rgba(3, 53, 143, 0.16),
+    inset 0 2px 2px rgba(255, 255, 255, 0.35);
+}
+
+/* Secondary button */
+.welcome-button.secondary-button {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #eaf3ff 100%
+  );
+  border: 2px solid #071f68;
+  box-shadow:
+    0 5px 0 rgba(5, 43, 130, 0.16),
+    0 9px 14px rgba(3, 53, 143, 0.10),
+    inset 0 2px 2px rgba(255, 255, 255, 0.9);
+}
+
+/* Background crosses stay behind content */
+.welcome-screen .ambient-cross,
+.welcome-screen .ambient-dot {
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .welcome-screen {
+    padding: 25px 18px;
+  }
+
+  .welcome-content {
+    width: 100%;
+  }
+
+  .brand-icon-wrap {
+    width: 125px;
+    height: 100px;
+  }
+
+  .brand-mortar {
+    width: 110px;
+    height: 95px;
+  }
+
+  .brand-wordmark {
+    font-size: clamp(3rem, 12vw, 4rem);
+    letter-spacing: -3px;
+  }
+
+  .welcome-tagline {
+    margin: 21px 0 20px;
+    padding: 11px 14px;
+  }
+
+  .welcome-actions {
+    width: min(100%, 312px);
+  }
+
+  .welcome-button {
+    min-height: 56px;
+    height: 56px;
+    font-size: 0.95rem;
+  }
+
+  .welcome-screen::before {
+    width: 280px;
+    height: 280px;
+    top: -150px;
+    left: -140px;
+  }
+
+  .welcome-screen::after {
+    width: 300px;
+    height: 300px;
+    right: -150px;
+    bottom: -190px;
+  }
+}
+
+/* LOGIN BUTTON TEXT ALIGNMENT */
+
+.login-submit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 52px;
+  padding-right: 52px;
+}
+
+.login-submit span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.login-submit svg:last-child {
+  position: absolute;
+  right: 22px;
+  margin: 0;
+}
+
+/* =====================================
+   LOGIN PAGE BACKGROUND DECORATIONS
+   ===================================== */
+
+/* Edge circles */
+.login-screen::before,
+.login-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.login-screen::before {
+  width: 390px;
+  height: 390px;
+  top: -195px;
+  left: -175px;
+  background: rgba(255, 255, 255, 0.055);
+  animation: circleFloatOne 9s ease-in-out infinite;
+}
+
+.login-screen::after {
+  width: 430px;
+  height: 430px;
+  right: -175px;
+  bottom: -270px;
+  background: rgba(0, 75, 175, 0.045);
+  animation: circleFloatTwo 11s ease-in-out infinite;
+}
+
+/* Actual plus signs - same design as welcome */
+.login-screen .ambient-cross {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: 46px;
+  height: 46px;
+  opacity: 0.55;
+  animation: float 5s ease-in-out infinite;
+}
+
+.login-screen .ambient-cross::before,
+.login-screen .ambient-cross::after {
+  content: "";
+  position: absolute;
+  background: #1680e9;
+  border-radius: 5px;
+}
+
+.login-screen .ambient-cross::before {
+  width: 15px;
+  height: 46px;
+  left: 15px;
+  top: 0;
+}
+
+.login-screen .ambient-cross::after {
+  width: 46px;
+  height: 15px;
+  left: 0;
+  top: 15px;
+}
+
+/* Position the plus signs */
+.login-screen .ambient-cross--left {
+  left: 14%;
+  top: 27%;
+}
+
+.login-screen .ambient-cross--right {
+  right: 13%;
+  top: 30%;
+  transform: scale(1.2);
+  animation-delay: -2s;
+}
+
+.login-screen .ambient-cross--small {
+  left: 22%;
+  bottom: 25%;
+  transform: scale(.58);
+  opacity: .4;
+  animation-delay: -1s;
+}
+
+/* Circle animations */
+@keyframes circleFloatOne {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, 15px);
+  }
+}
+
+@keyframes circleFloatTwo {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-15px, -12px);
+  }
+}
+
+/* Keep all login content above decorations */
+.login-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* IMPORTANT:
+   Do not modify .back-pill positioning.
+   Its existing top-left positioning stays intact.
+*/
+.login-screen > .back-pill {
+  position: absolute;
+  top: 30px;
+  left: 32px;
+  z-index: 5;
+}
+
+/* ==========================================
+   PHARMEDU - FIXED FULL SCREEN LAYOUT
+   ========================================== */
+
+/* Prevent unnecessary page scrolling */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Both pages occupy exactly the viewport */
+.welcome-screen,
+.login-screen {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+/* Keep welcome content centered and contained */
+.welcome-content {
+  width: min(100%, 500px);
+  max-height: 100%;
+  justify-content: center;
+  padding: 12px 18px;
+}
+
+/* Make login content more compact */
+.login-content {
+  width: min(100%, 500px);
+  max-height: 100%;
+  justify-content: center;
+  padding: 10px 16px;
+}
+
+/* Reduce logo dimensions on login */
+.brand-lockup--compact .brand-icon-wrap {
+  width: 105px;
+  height: 85px;
+}
+
+.brand-lockup--compact .brand-mortar {
+  width: 95px;
+  height: 82px;
+}
+
+.brand-lockup--compact .brand-wordmark {
+  font-size: clamp(2.4rem, 4vw, 3rem);
+  letter-spacing: -2px;
+}
+
+/* Login card: smaller and centered */
+.login-card {
+  width: min(100%, 435px);
+  margin-top: 15px;
+  padding: 20px 25px 17px;
+  border-radius: 22px;
+}
+
+/* Compact login heading */
+.login-heading h1 {
+  font-size: clamp(1.7rem, 3vw, 2rem);
+}
+
+.login-heading p {
+  margin: 5px 0 17px;
+  font-size: .85rem;
+}
+
+/* Compact input fields */
+.login-form {
+  gap: 10px;
+}
+
+.input-shell {
+  min-height: 43px;
+  border-radius: 13px;
+  padding: 0 13px;
+}
+
+.input-shell input {
+  font-size: .88rem;
+}
+
+/* Sign in button */
+.login-submit {
+  min-height: 44px;
+  margin-top: 2px;
+  font-size: .95rem;
+}
+
+/* Divider */
+.or-divider {
+  margin: 10px 0;
+  font-size: .8rem;
+}
+
+/* Guest button */
+.guest-button {
+  min-height: 43px;
+  font-size: .88rem;
+}
+
+/* Back to welcome */
+.back-to-welcome {
+  margin-top: 12px;
+  font-size: .82rem;
+}
+
+/* Keep top-left back button fixed in its position */
+.login-screen > .back-pill {
+  position: absolute;
+  top: 20px;
+  left: 25px;
+  z-index: 5;
+}
+
+/* Smaller screens */
+@media (max-width: 640px) {
+  .welcome-content {
+    padding: 15px;
+  }
+
+  .login-content {
+    padding: 55px 15px 15px;
+  }
+
+  .login-screen > .back-pill {
+    top: 12px;
+    left: 12px;
+  }
+
+  .login-card {
+    padding: 19px 16px 15px;
+  }
+}
+
+/* Short laptop and tablet screens */
+@media (max-height: 650px) {
+  .brand-lockup--compact .brand-icon-wrap {
+    height: 65px;
+    width: 85px;
+  }
+
+  .brand-lockup--compact .brand-mortar {
+    width: 80px;
+    height: 65px;
+  }
+
+  .brand-lockup--compact .brand-wordmark {
+    font-size: 2.2rem;
+  }
+
+  .login-card {
+    margin-top: 8px;
+    padding: 13px 20px;
+  }
+
+  .login-heading p {
+    margin-bottom: 10px;
+  }
+
+  .login-form {
+    gap: 7px;
+  }
+
+  .or-divider {
+    margin: 7px 0;
+  }
+
+  .back-to-welcome {
+    margin-top: 7px;
+  }
+}
