@@ -15,3 +15,5 @@ Append-only. One entry per decision. Status: Proposed, Accepted, Superseded.
 | D-009 | 2026-12-20 | License: MIT (OSI-approved). | Proposed |
 | D-010 | 2026-12-20 | Critical-item trigger type is `actions_not_detected` with `mode: any \| all`, replacing the single-action trigger (needed for CS-02). | Proposed |
 | D-013 | 2026-12-20 | Engine package is standalone (own package.json, no root workspace dependency) and consumed by Lambda via relative import with no build step. Root package.json is owned by Ella and Victory. | Proposed |
+| D-011 | 2026-12-20 | If a learner message shows a real person with real symptoms, the patient steps out of role once with a simulation/no-medical-advice notice. | Proposed |
+| D-012 | 2026-12-20 | factId is used for tests and tracing only and is not sent to the model; learner text goes only in the user turn. | Proposed |
