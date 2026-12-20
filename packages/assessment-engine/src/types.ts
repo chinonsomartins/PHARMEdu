@@ -86,6 +86,16 @@ export interface Rubric {
   consequences: Consequence[];
 }
 
+// ---------- Transcript (backend generates messageId and createdAt)
+export type Sender = "learner" | "patient";
+
+export interface Message {
+  messageId: string;
+  sender: Sender;
+  content: string;
+  createdAt: ISO8601;
+}
+
 // ---------- ExtractedActionsSchema (candidates, then validated)
 export interface ExtractedAction {
   actionId: ActionId;
@@ -104,7 +114,12 @@ export interface ExtractedActions {
 export interface ValidatedAction extends ExtractedAction {
   validation: {
     passed: boolean;
-    rejectionReason?: "missing_message" | "wrong_sender" | "quote_mismatch" | "duplicate";
+    rejectionReason?:
+      | "missing_message"
+      | "wrong_sender"
+      | "quote_mismatch"
+      | "no_evidence"
+      | "duplicate";
   };
 }
 
