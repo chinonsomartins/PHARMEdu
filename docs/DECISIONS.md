@@ -14,3 +14,4 @@ Append-only. One entry per decision. Status: Proposed, Accepted, Superseded.
 | D-008 | 2026-12-20 | Branching: feature branches into `develop` (1 review); `develop` into `main` (1 approval, no direct pushes). | Proposed |
 | D-009 | 2026-12-20 | License: MIT (OSI-approved). | Proposed |
 | D-010 | 2026-12-20 | Critical-item trigger type is `actions_not_detected` with `mode: any \| all`, replacing the single-action trigger (needed for CS-02). | Proposed |
+| D-013 | 2026-12-20 | Engine package is standalone (own package.json, no root workspace dependency) and consumed by Lambda via relative import with no build step. Root package.json is owned by Ella and Victory. | Proposed |
