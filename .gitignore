@@ -18,3 +18,10 @@ amplify_outputs.json
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+
+# amplify
+node_modules
+.amplify
+amplify_outputs*
+amplifyconfiguration*
