@@ -17,3 +17,5 @@ Append-only. One entry per decision. Status: Proposed, Accepted, Superseded.
 | D-013 | 2026-12-20 | Engine package is standalone (own package.json, no root workspace dependency) and consumed by Lambda via relative import with no build step. Root package.json is owned by Ella and Victory. | Proposed |
 | D-011 | 2026-12-20 | If a learner message shows a real person with real symptoms, the patient steps out of role once with a simulation/no-medical-advice notice. | Proposed |
 | D-012 | 2026-12-20 | factId is used for tests and tracing only and is not sent to the model; learner text goes only in the user turn. | Proposed |
+| D-014 | 2026-12-20 | Evidence validation: each entry must cite an existing learner message containing the quote (case-sensitive, after NFC and whitespace normalisation); any invalid entry rejects the whole action; detected needs at least one entry; identical entries collapse; a repeated actionId is rejected as duplicate; one message may support several actions. | Proposed |
+| D-015 | 2026-12-20 | Contract additions: Message and Sender types, and no_evidence as a validation rejection reason. | Proposed |
