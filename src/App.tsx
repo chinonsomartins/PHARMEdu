@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import WelcomePage from "./pages/Welcome/WelcomePage";
 import LoginPage from "./pages/Login/LoginPage";
+import DashboardPage from "./pages/Dashboard/DashboardPage";
+
 
 function DashboardPlaceholder() {
   return (
@@ -23,7 +25,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/dashboard" element={<DashboardPlaceholder />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
