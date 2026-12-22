@@ -3,6 +3,7 @@ node_modules/
 dist/
 build/
 coverage/
+.vite/
 
 # Secrets and local config
 .env
@@ -25,3 +26,7 @@ node_modules
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+
+
+.secrets/
+/amplify.local.json
