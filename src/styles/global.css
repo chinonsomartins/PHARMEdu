@@ -742,3 +742,178 @@ body,
     margin-top: 7px;
   }
 }
+
+/* =========================================
+   AUTHENTICATION TABS
+========================================= */
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 6px;
+  margin-bottom: 20px;
+  background: #eaf3ff;
+  border: 1px solid #d4e4fa;
+  border-radius: 15px;
+}
+
+.auth-tab {
+  min-height: 43px;
+  border: none;
+  border-radius: 11px;
+  color: #536486;
+  background: transparent;
+  font-size: .95rem;
+  font-weight: 750;
+  transition:
+    background .25s ease,
+    color .25s ease,
+    box-shadow .25s ease,
+    transform .2s ease;
+}
+
+.auth-tab:hover {
+  color: #0755c9;
+}
+
+.auth-tab.active {
+  color: white;
+  background: linear-gradient(
+    180deg,
+    #0877ed 0%,
+    #0645b9 100%
+  );
+  box-shadow:
+    0 3px 8px rgba(3, 53, 143, .2),
+    inset 0 1px 1px rgba(255,255,255,.3);
+}
+
+.auth-tab:active {
+  transform: scale(.98);
+}
+
+/* =========================================
+   SIGN IN BUTTON ALIGNMENT
+========================================= */
+
+.login-submit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-submit span {
+  margin: 0;
+  text-align: center;
+}
+
+.login-submit svg {
+  position: absolute;
+  right: 22px;
+  margin: 0;
+}
+
+/* =========================================
+   AUTHENTICATION FORM TRANSITIONS
+========================================= */
+
+.login-form {
+  animation: authFormEnter .3s ease both;
+}
+
+@keyframes authFormEnter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   RESPONSIVE AUTHENTICATION
+========================================= */
+
+@media (max-width: 640px) {
+  .auth-tabs {
+    margin-bottom: 17px;
+  }
+
+  .auth-tab {
+    font-size: .88rem;
+    min-height: 41px;
+  }
+
+  .login-submit svg {
+    right: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tabs *,
+  .login-form {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* LOGIN PAGE BACKGROUND DECORATIONS */
+
+.login-screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Decoration layer stays behind all content */
+.login-decorations {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Floating circles */
+.login-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.login-circle--top {
+  width: 390px;
+  height: 390px;
+  top: -190px;
+  left: -170px;
+}
+
+.login-circle--bottom {
+  width: 440px;
+  height: 440px;
+  right: -220px;
+  bottom: -230px;
+}
+
+/* Reuse existing animated plus signs */
+.login-decorations .ambient-cross {
+  pointer-events: none;
+}
+
+/* Keep the Back button above the animations */
+.login-screen .back-pill {
+  position: absolute;
+  z-index: 5;
+}
+
+/* Keep the logo and login card above decorations */
+.login-screen .login-content {
+  position: relative;
+  z-index: 2;
+}
