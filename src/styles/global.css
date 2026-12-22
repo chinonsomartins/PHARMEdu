@@ -943,20 +943,20 @@ input:focus-visible,
 }
 
 /* ==========================================
-   PHARMEDU - FIXED FULL SCREEN LAYOUT
+   PHARMEDU - GLOBAL PAGE LAYOUT
    ========================================== */
 
-/* Prevent unnecessary page scrolling */
 html,
 body,
 #root {
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  min-width: 320px;
+  min-height: 100%;
+  height: auto;
   margin: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
-
 /* Both pages occupy exactly the viewport */
 .welcome-screen,
 .login-screen {
@@ -2167,5 +2167,329 @@ body,
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* =====================================
+   PHARMEDU SCENARIO BRIEFING
+   ===================================== */
+
+.briefing-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 18px clamp(16px, 4vw, 55px) 30px;
+  background: #59b5f3;
+  color: #071f68;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.briefing-nav {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 1450px);
+  min-height: 78px;
+  margin: 0 auto;
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 23px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 10px 28px rgba(5,51,130,.12);
+}
+
+.briefing-brand {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.briefing-brand .brand-icon-wrap {
+  width: 76px;
+  height: 59px;
+}
+
+.briefing-brand .brand-mortar {
+  width: 70px;
+  height: 58px;
+}
+
+.briefing-brand .brand-wordmark {
+  font-size: 1.65rem;
+  letter-spacing: -1.5px;
+}
+
+.briefing-brand .brand-spark {
+  display: none;
+}
+
+.briefing-nav-divider {
+  width: 1px;
+  height: 38px;
+  background: #c8dcfb;
+}
+
+.briefing-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 0;
+  color: #0755c9;
+  background: transparent;
+  font-weight: 750;
+}
+
+.briefing-nav-label {
+  margin-left: auto;
+  color: #0755c9;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+
+.briefing-content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 850px);
+  margin: 55px auto 0;
+}
+
+.briefing-heading {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.briefing-eyebrow {
+  display: inline-block;
+  padding: 8px 17px;
+  border-radius: 999px;
+  color: #0755c9;
+  background: rgba(255,255,255,.8);
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .09em;
+}
+
+.briefing-heading h1 {
+  margin: 16px 0 9px;
+  color: #071f68;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: -.045em;
+}
+
+.briefing-heading p {
+  margin: 0;
+  color: #153d80;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.briefing-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.briefing-meta div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 13px;
+  color: #0755c9;
+  background: rgba(255,255,255,.75);
+  font-size: .85rem;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.briefing-card {
+  margin-bottom: 18px;
+  padding: 25px 28px;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 22px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 9px 25px rgba(5,51,130,.09);
+}
+
+.briefing-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+
+.briefing-icon {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: #0755c9;
+  background: #e7f3ff;
+}
+
+.briefing-card-heading h2 {
+  margin: 0;
+  color: #071f68;
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+
+.briefing-card-heading p {
+  margin: 4px 0 0;
+  color: #71809b;
+  font-size: .82rem;
+}
+
+.briefing-description {
+  margin: 0;
+  color: #35496c;
+  font-size: .98rem;
+  line-height: 1.8;
+}
+
+.briefing-objectives {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.briefing-objectives li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  color: #35496c;
+  font-size: .94rem;
+  line-height: 1.6;
+}
+
+.objective-number {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: #0755c9;
+  font-size: .78rem;
+  font-weight: 850;
+}
+
+.briefing-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0;
+  text-align: center;
+}
+
+.briefing-action p {
+  color: #071f68;
+  font-weight: 700;
+}
+
+.briefing-start-button {
+  min-width: 280px;
+}
+
+.briefing-state-card {
+  width: min(100%, 500px);
+  margin: 100px auto;
+  padding: 35px;
+  border-radius: 22px;
+  background: white;
+  text-align: center;
+}
+
+.briefing-footer {
+  margin-top: 35px;
+  padding: 15px;
+  color: rgba(7,31,104,.7);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-align: center;
+}
+
+.briefing-footer span {
+  padding: 0 7px;
+}
+
+@media (max-width: 640px) {
+  .briefing-screen {
+    padding: 12px 13px 25px;
+  }
+
+  .briefing-nav {
+    min-height: 65px;
+    padding: 7px 11px;
+    gap: 10px;
+    border-radius: 17px;
+  }
+
+  .briefing-brand .brand-icon-wrap {
+    width: 52px;
+    height: 45px;
+  }
+
+  .briefing-brand .brand-mortar {
+    width: 49px;
+    height: 43px;
+  }
+
+  .briefing-brand .brand-wordmark {
+    font-size: 1.15rem;
+    letter-spacing: -1px;
+  }
+
+  .briefing-back {
+    gap: 5px;
+    padding: 7px;
+    font-size: .82rem;
+  }
+
+  .briefing-nav-label {
+    font-size: .58rem;
+    letter-spacing: .03em;
+  }
+
+  .briefing-content {
+    margin-top: 38px;
+  }
+
+  .briefing-meta {
+    gap: 8px;
+  }
+
+  .briefing-meta div {
+    padding: 9px 11px;
+    font-size: .76rem;
+  }
+
+  .briefing-card {
+    padding: 20px 17px;
+    border-radius: 18px;
+  }
+
+  .briefing-start-button {
+    width: 100%;
+    min-width: 0;
   }
 }
