@@ -14,6 +14,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import BrandMark from "../../components/BrandMark";
 import { getScenarios } from "../../services/scenariosApi";
 import type { ScenarioSummary } from "../../data/scenarios";
+import { startSession } from "../../services/consultationApi";
 
 const learningObjectives = [
     "Gather information about the headache, including its onset, duration and severity.",
@@ -38,6 +39,8 @@ export default function ScenarioBriefingPage() {
     const [scenario, setScenario] = useState<ScenarioSummary | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [starting, setStarting] = useState(false);
+    const [startError, setStartError] = useState("");
 
     useEffect(() => {
         let active = true;
@@ -70,6 +73,34 @@ export default function ScenarioBriefingPage() {
             active = false;
         };
     }, [scenarioId]);
+
+    async function handleStartConsultation() {
+  if (!scenario || starting) return;
+
+  try {
+    setStarting(true);
+    setStartError("");
+
+    const session = await startSession({
+      scenarioId: scenario.scenarioId,
+    });
+
+    navigate(`/consultation/${session.sessionId}`, {
+      state: {
+  scenarioTitle: scenario.title,
+  openingMessage: session.openingMessage,
+},
+    });
+  } catch (err) {
+    setStartError(
+      err instanceof Error
+        ? err.message
+        : "Could not start consultation. Please try again."
+    );
+  } finally {
+    setStarting(false);
+  }
+}
 
     if (loading) {
         return (
@@ -250,14 +281,19 @@ export default function ScenarioBriefingPage() {
                     </p>
 
                     <button
-                        className="primary-button briefing-start-button"
-                        onClick={() =>
-                            navigate(`/consultation/${scenario.scenarioId}`)
-                        }
-                    >
-                        Start Consultation
-                        <ArrowRight size={21} />
-                    </button>
+  className="primary-button briefing-start-button"
+  onClick={handleStartConsultation}
+  disabled={starting}
+>
+  {starting ? "Starting..." : "Start Consultation"}
+  {!starting && <ArrowRight size={21} />}
+</button>
+
+{startError && (
+  <p role="alert" className="briefing-error">
+    {startError}
+  </p>
+)}
 
                 </div>
 
