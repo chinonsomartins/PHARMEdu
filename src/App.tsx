@@ -6,21 +6,7 @@ import ScenarioBriefingPage from "./pages/ScenarioBriefing/ScenarioBriefingPage"
 import ConsultationPage from "./pages/Consultation/ConsultationPage";
 
 
-function DashboardPlaceholder() {
-  return (
-    <main className="min-h-screen grid place-items-center px-5 text-center">
-      <section className="glass-panel max-w-lg p-9">
-        <h1 className="text-3xl font-extrabold text-pharm-navy">You're in!</h1>
-        <p className="mt-3 text-slate-600">
-          Dashboard navigation is ready. We'll build the dashboard screen next.
-        </p>
-        <a className="primary-button mt-7 inline-flex" href="/">
-          Back to welcome
-        </a>
-      </section>
-    </main>
-  );
-}
+
 
 export default function App() {
   return (

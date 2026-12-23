@@ -5,6 +5,7 @@ import {
   type StartSessionResponse,
   type SendMessageResponse,
 } from "../mocks/consultation.mock";
+export type { ChatMessage } from "../mocks/consultation.mock";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA !== "false";
