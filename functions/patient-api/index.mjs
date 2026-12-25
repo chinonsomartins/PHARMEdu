@@ -1,4 +1,3 @@
-
 import {
   BedrockRuntimeClient,
   ConverseCommand,
@@ -8,6 +7,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+
+import { renderPatientPrompt } from "./lib/renderPatientPrompt.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,33 +47,6 @@ async function loadPromptTemplate() {
   return promptTemplateCache;
 }
 
-function buildPatientPrompt(template, scenario) {
-  const replacements = {
-    "{{PATIENT_PROFILE}}": JSON.stringify(
-      scenario.patientProfile,
-      null,
-      2
-    ),
-    "{{OPENING_MESSAGE}}": scenario.openingMessage,
-    "{{TONE}}": scenario.responsePolicy.tone,
-    "{{HIDDEN_FACTS}}": JSON.stringify(
-      scenario.hiddenFacts,
-      null,
-      2
-    ),
-    "{{UNKNOWN_FALLBACK}}":
-      scenario.responsePolicy.unknownFallback,
-  };
-
-  let prompt = template;
-
-  for (const [placeholder, value] of Object.entries(replacements)) {
-    prompt = prompt.replaceAll(placeholder, String(value));
-  }
-
-  return prompt;
-}
-
 function createMessage(role, content) {
   return {
     role,
@@ -83,7 +57,6 @@ function createMessage(role, content) {
 function buildConversation(history, currentMessage) {
   const messages = [];
 
-  // Keep the most recent 30 previous messages.
   const recentHistory = Array.isArray(history)
     ? history.slice(-30)
     : [];
@@ -104,14 +77,11 @@ function buildConversation(history, currentMessage) {
     }
   }
 
-  // The latest learner message is always the final user message.
   messages.push(createMessage("user", currentMessage));
 
-  // Bedrock conversation messages must alternate roles.
-  // Remove malformed consecutive messages from supplied history.
   const validMessages = [];
 
-    for (const message of messages) {
+  for (const message of messages) {
     const previous = validMessages.at(-1);
 
     if (previous && previous.role === message.role) {
@@ -121,7 +91,6 @@ function buildConversation(history, currentMessage) {
     }
   }
 
-  // Bedrock Converse requires the first message to be from the user.
   while (
     validMessages.length > 0 &&
     validMessages[0].role === "assistant"
@@ -182,6 +151,7 @@ export const handler = async (event) => {
       });
     }
 
+    const receivedAt = new Date().toISOString();
     const sessionId = routeMatches[1];
 
     const body =
@@ -200,7 +170,7 @@ export const handler = async (event) => {
     const scenario = await loadScenario();
     const promptTemplate = await loadPromptTemplate();
 
-    const systemPrompt = buildPatientPrompt(
+    const systemPrompt = renderPatientPrompt(
       promptTemplate,
       scenario
     );
@@ -228,13 +198,11 @@ export const handler = async (event) => {
       throw new Error("Bedrock returned an empty patient response.");
     }
 
-    const timestamp = new Date().toISOString();
-
     const learnerMessage = {
       messageId: randomUUID(),
       role: "learner",
       content: learnerText,
-      createdAt: timestamp,
+      createdAt: receivedAt,
     };
 
     const patientReply = {
