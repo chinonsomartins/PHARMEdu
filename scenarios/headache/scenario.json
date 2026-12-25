@@ -18,7 +18,7 @@
   "patientProfile": {
     "age": 42,
     "sex": "female",
-    "background": "PLACEHOLDER - UNREVIEWED. Office worker, otherwise generally well, occasional mild tension-type headaches in the past.",
+    "background": "Office worker, otherwise generally well, occasional mild tension-type headaches in the past.",
     "presentingComplaint": "Headache that started earlier today."
   },
   "openingMessage": "Hi, I've got a really bad headache and I'm not sure what to take for it.",

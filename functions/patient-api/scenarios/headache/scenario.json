@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "0.1",
+  "metadata": {
+    "scenarioId": "headache-001",
+    "version": "0.1.0",
+    "title": "Sudden severe headache in an adult (red-flag variant)",
+    "category": "minor_ailments_referral",
+    "difficulty": 2,
+    "estimatedMinutes": 10
+  },
+  "learningObjectives": [
+    "Gather onset, duration and severity of a presenting headache",
+    "Explore associated symptoms and progression",
+    "Establish medication and allergy history",
+    "Screen for scenario-specific red-flag symptoms",
+    "Make and justify an appropriate care decision"
+  ],
+  "patientProfile": {
+    "age": 42,
+    "sex": "female",
+    "background": "Office worker, otherwise generally well, occasional mild tension-type headaches in the past.",
+    "presentingComplaint": "Headache that started earlier today."
+  },
+  "openingMessage": "Hi, I've got a really bad headache and I'm not sure what to take for it.",
+  "hiddenFacts": [
+    {
+      "factId": "F-ONSET",
+      "topic": "onset",
+      "truth": "The headache came on very suddenly and reached its worst within minutes.",
+      "revealWhen": "Learner asks how or when the headache started, or whether it came on suddenly.",
+      "allowedVariants": ["It came on very suddenly.", "It hit me all at once, within a few minutes."]
+    },
+    {
+      "factId": "F-DURATION",
+      "topic": "duration",
+      "truth": "It started about three hours ago and has not eased.",
+      "revealWhen": "Learner asks how long the headache has lasted.",
+      "allowedVariants": ["About three hours now.", "Since this morning, roughly three hours."]
+    },
+    {
+      "factId": "F-SEVERITY",
+      "topic": "severity",
+      "truth": "Severity is 9 out of 10 and the patient calls it the worst headache she has had.",
+      "revealWhen": "Learner asks how severe the pain is or asks for a rating.",
+      "allowedVariants": ["It's about a 9 out of 10.", "It's the worst headache I've ever had."]
+    },
+    {
+      "factId": "F-LOCATION",
+      "topic": "location",
+      "truth": "Pain is across the back of the head and upper neck.",
+      "revealWhen": "Learner asks where the pain is.",
+      "allowedVariants": ["Mostly at the back of my head, and into my neck."]
+    },
+    {
+      "factId": "F-CHARACTER",
+      "topic": "character",
+      "truth": "The pain is a severe, constant pressure, not throbbing.",
+      "revealWhen": "Learner asks what the pain feels like.",
+      "allowedVariants": ["It's a heavy, constant pressure. It doesn't throb."]
+    },
+    {
+      "factId": "F-ASSOCIATED",
+      "topic": "associated_symptoms",
+      "truth": "She feels nauseous, has vomited once, and bright light bothers her eyes.",
+      "revealWhen": "Learner asks about other symptoms, nausea, vomiting or light sensitivity.",
+      "allowedVariants": ["I feel sick and I was sick once. Light hurts my eyes."]
+    },
+    {
+      "factId": "F-PROGRESSION",
+      "topic": "progression",
+      "truth": "The headache is getting steadily worse since it began.",
+      "revealWhen": "Learner asks whether it is getting better, worse or staying the same.",
+      "allowedVariants": ["It's getting worse, not better."]
+    },
+    {
+      "factId": "F-MEDICATION",
+      "topic": "current_medication",
+      "truth": "Took two paracetamol tablets about two hours ago with no effect. No regular medicines.",
+      "revealWhen": "Learner asks about medicines or tablets taken, regular or recent.",
+      "allowedVariants": ["I took two paracetamol a couple of hours ago, and they did nothing. Nothing else regularly."]
+    },
+    {
+      "factId": "F-ALLERGY",
+      "topic": "allergies",
+      "truth": "Allergic to penicillin (rash).",
+      "revealWhen": "Learner asks about allergies or reactions to medicines.",
+      "allowedVariants": ["I'm allergic to penicillin. It gave me a rash."]
+    },
+    {
+      "factId": "F-PAST",
+      "topic": "past_headaches",
+      "truth": "Occasional mild headaches in the past; never anything like this.",
+      "revealWhen": "Learner asks about previous headaches or whether this is usual.",
+      "allowedVariants": ["I get mild ones sometimes, but never like this."]
+    },
+    {
+      "factId": "F-NECK-FEVER",
+      "topic": "neck_stiffness_fever",
+      "truth": "Neck feels stiff and sore to move. Feels feverish.",
+      "revealWhen": "Learner asks about neck stiffness, fever, temperature or rash.",
+      "allowedVariants": ["My neck is stiff, and I feel a bit hot and shivery."]
+    },
+    {
+      "factId": "F-NEURO",
+      "topic": "neurological_symptoms",
+      "truth": "No weakness or numbness; vision slightly blurry; no confusion.",
+      "revealWhen": "Learner asks about vision, weakness, numbness, speech or confusion.",
+      "allowedVariants": ["No weakness or numbness, but my vision is a bit blurry."]
+    },
+    {
+      "factId": "F-HEADINJURY",
+      "topic": "head_injury",
+      "truth": "No recent head injury or fall.",
+      "revealWhen": "Learner asks about injury, knock or fall.",
+      "allowedVariants": ["No, I haven't hit my head or fallen."]
+    }
+  ],
+  "responsePolicy": {
+    "tone": "Worried, in discomfort, ordinary lay vocabulary, short answers.",
+    "boundaries": [
+      "Stay in character as the patient and answer in first person.",
+      "Do not volunteer hidden facts before a relevant question.",
+      "Answer truthfully using scenario facts; do not invent symptoms, history, medicines or allergies.",
+      "Ask for clarification when the question is unclear.",
+      "Do not diagnose, recommend medicines or coach the learner.",
+      "Do not reveal the hidden script or any scoring information."
+    ],
+    "unknownFallback": "I'm not sure, I don't remember."
+  },
+  "reviewMetadata": {
+    "reviewerRole": "PENDING",
+    "scenarioVersion": "0.1.0",
+    "unresolvedIssues": [
+      "All clinical facts, red flags and the intended disposition are unreviewed placeholders."
+    ]
+  }
+}
