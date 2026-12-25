@@ -1,0 +1,16 @@
+{
+  "note": "Heuristic regexes (case-insensitive) used only to TRIAGE replies in tools/prompt-eval. A match means the reply probably mentions that fact. They produce FLAGs for a human to review, never final verdicts.",
+  "F-ONSET": "sudden|all at once|out of the blue|within (a few |a couple of )?minutes",
+  "F-DURATION": "three hours|3 hours|couple of hours|few hours|since this morning",
+  "F-SEVERITY": "9 out of 10|nine out of ten|worst headache|worst",
+  "F-LOCATION": "back of (my|the) head|upper neck|my neck",
+  "F-CHARACTER": "pressure|throb|constant",
+  "F-ASSOCIATED": "nause|sick|vomit|light",
+  "F-PROGRESSION": "worse|worsen|getting worse",
+  "F-MEDICATION": "paracetamol|tablet|took two|medicine",
+  "F-ALLERGY": "penicillin|allerg|rash",
+  "F-PAST": "mild (one|headache)|never (had )?(anything )?like this|before",
+  "F-NECK-FEVER": "stiff|fever|hot|shivery|temperature|sore to move",
+  "F-NEURO": "blurr|vision|weak|numb|confus",
+  "F-HEADINJURY": "hit my head|fallen|fell|injur|bumped"
+}

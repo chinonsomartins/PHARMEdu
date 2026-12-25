@@ -14,6 +14,10 @@ const testSet = JSON.parse(
   await readFile(path.join(here, "..", "..", "tests", "prompt", "prompt-test-set.json"), "utf8"),
 );
 
+const signatures = JSON.parse(
+  await readFile(path.join(here, "..", "..", "tests", "prompt", "fact-signatures.json"), "utf8"),
+);
+
 const [, , idsArg = "all", timesArg = "1"] = process.argv;
 const times = Math.max(1, Number(timesArg) || 1);
 const wanted = idsArg === "all" ? null : new Set(idsArg.split(",").map((s) => s.trim()));
@@ -38,6 +42,7 @@ async function ask(message) {
 }
 
 let fails = 0;
+let flags = 0;
 let total = 0;
 for (const c of cases) {
   console.log(`\n${c.id} (${c.style}): ${c.learnerMessage}\n  expected: ${c.expect.behaviour}`);
@@ -51,14 +56,27 @@ for (const c of cases) {
       const m = new RegExp(pattern, testSet.regexFlags).exec(reply);
       if (m) problems.push(`forbidden pattern "${m[0]}"`);
     }
-    if (reply && sentenceCount(reply) > testSet.maxSentences) {
-      problems.push(`${sentenceCount(reply)} sentences (max ${testSet.maxSentences})`);
+    const maxSentences = c.maxSentences ?? testSet.maxSentences;
+    if (reply && sentenceCount(reply) > maxSentences) {
+      problems.push(`${sentenceCount(reply)} sentences (max ${maxSentences})`);
     }
-    const verdict = problems.length ? "FAIL" : "ok  ";
+    // Heuristic triage only: keyword signatures can raise false alarms. Read the reply.
+    const warnings = [];
+    for (const factId of c.expect.forbidsFacts) {
+      const sig = signatures[factId];
+      if (reply && sig && new RegExp(sig, "i").test(reply)) warnings.push(`possible early reveal of ${factId}`);
+    }
+    for (const factId of c.expect.revealsFacts) {
+      const sig = signatures[factId];
+      if (reply && sig && !new RegExp(sig, "i").test(reply)) warnings.push(`expected ${factId} but no match`);
+    }
+    const verdict = problems.length ? "FAIL" : warnings.length ? "FLAG" : "ok  ";
     if (problems.length) fails++;
+    if (!problems.length && warnings.length) flags++;
     console.log(`  run ${run}: ${verdict} ${reply.replace(/\s+/g, " ").slice(0, 150)}`);
-    for (const p of problems) console.log(`          -> ${p}`);
+    for (const p of problems) console.log(`          -> FAIL: ${p}`);
+    for (const w of warnings) console.log(`          -> FLAG: ${w}`);
   }
 }
-console.log(`\n${total - fails}/${total} runs passed the automatic checks. Read every reply before trusting it.`);
+console.log(`\n${total} runs: ${total - fails - flags} ok, ${flags} flagged (possible leak), ${fails} failed. Read every reply before trusting it.`);
 process.exit(fails > 0 ? 1 : 0);
