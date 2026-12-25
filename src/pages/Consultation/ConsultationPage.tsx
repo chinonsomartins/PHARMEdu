@@ -104,7 +104,6 @@ export default function ConsultationPage() {
   if (!sessionId) {
     return (
       <main className="consultation-screen">
-        <FloatingDecor />
         <div className="consultation-error">
           <h2>Consultation unavailable</h2>
           <p>No valid session was provided.</p>
@@ -121,6 +120,7 @@ export default function ConsultationPage() {
 
   return (
     <main className="consultation-screen">
+      <FloatingDecor />
       <header className="consultation-nav">
         <button
           className="consultation-brand"
