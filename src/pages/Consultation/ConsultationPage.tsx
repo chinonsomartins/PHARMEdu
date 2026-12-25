@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Clock3,
   Plus,
+  CheckCircle2,
 } from "lucide-react";
 import {
   useLocation,
@@ -61,8 +62,11 @@ export default function ConsultationPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const [showEndConfirmation, setShowEndConfirmation] =
+    useState(false);
   const scenarioTitle =
     navigationState?.scenarioTitle || "Patient Consultation";
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
@@ -166,6 +170,8 @@ export default function ConsultationPage() {
                 <UserRound size={25} />
               </div>
 
+              
+
               <div className="chat-patient-info">
                 <h2>Patient</h2>
                 <span>
@@ -192,11 +198,10 @@ export default function ConsultationPage() {
               {messages.map((message) => (
                 <div
                   key={message.messageId}
-                  className={`chat-message ${
-                    message.role === "learner"
+                  className={`chat-message ${message.role === "learner"
                       ? "chat-message--learner"
                       : "chat-message--patient"
-                  }`}
+                    }`}
                 >
                   {message.role === "patient" && (
                     <span className="message-avatar">
@@ -260,7 +265,18 @@ export default function ConsultationPage() {
               Ask one question at a time. Your conversation
               will be used for the assessment.
             </p>
+            <div className="end-consultation-area">
+  <button
+    className="end-consultation-button"
+    onClick={() => setShowEndConfirmation(true)}
+    disabled={sending}
+  >
+    <CheckCircle2 size={19} />
+    End Consultation
+  </button>
+</div>
           </section>
+          
 
           <aside className="consultation-side-panel">
             <div className="consultation-guide-icon">
@@ -297,8 +313,52 @@ export default function ConsultationPage() {
             </div>
           </aside>
         </div>
+        
       </section>
+      
 
+{showEndConfirmation && (
+  <div className="end-consultation-overlay">
+    <div
+      className="end-consultation-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="end-consultation-title"
+    >
+      <div className="end-consultation-icon">
+        <CheckCircle2 size={30} />
+      </div>
+
+      <h2 id="end-consultation-title">
+        End consultation?
+      </h2>
+
+      <p>
+        Are you sure you want to finish speaking
+        with this patient and proceed to your
+        care recommendation?
+      </p>
+
+      <div className="end-consultation-actions">
+        <button
+          className="cancel-consultation-button"
+          onClick={() => setShowEndConfirmation(false)}
+        >
+          Continue Consultation
+        </button>
+
+        <button
+          className="confirm-consultation-button"
+          onClick={() =>
+            navigate(`/recommendation/${sessionId}`)
+          }
+        >
+          Yes, End Consultation
+        </button>
+      </div>
+    </div>
+  </div>
+)}
       <footer className="consultation-footer">
         PHARMEDU <span>•</span> PRACTISE WITH PURPOSE
       </footer>

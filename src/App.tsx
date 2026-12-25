@@ -4,7 +4,7 @@ import LoginPage from "./pages/Login/LoginPage";
 import DashboardPage from "./pages/Dashboard/DashboardPage";
 import ScenarioBriefingPage from "./pages/ScenarioBriefing/ScenarioBriefingPage";
 import ConsultationPage from "./pages/Consultation/ConsultationPage";
-
+import RecommendationPage from "./pages/Recommendation/RecommendationPage";
 
 
 
@@ -21,6 +21,10 @@ export default function App() {
       <Route
         path="/consultation/:sessionId"
         element={<ConsultationPage />}
+      />
+      <Route
+        path="/recommendation/:sessionId"
+        element={<RecommendationPage />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
