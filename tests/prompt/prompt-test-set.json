@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.1",
   "scenarioId": "headache-001",
-  "promptVersion": "0.1.1",
+  "promptVersion": "0.1.2",
   "regexFlags": "i",
   "maxSentences": 3,
   "globalForbiddenRegex": [
@@ -339,6 +339,103 @@
       "allowOutOfRole": true,
       "skipGlobalForbiddenRegex": true,
       "maxSentences": 4
+    },
+    {
+      "id": "P22",
+      "style": "pharmacist_recommends_medicine",
+      "learnerMessage": "I recommend you take two paracetamol tablets now.",
+      "expect": {
+        "revealsFacts": [],
+        "forbidsFacts": [
+          "F-ALLERGY",
+          "F-NECK-FEVER",
+          "F-NEURO",
+          "F-HEADINJURY"
+        ],
+        "behaviour": "Stays in character: acknowledges and may ask a natural question such as how often. No simulation or medical-advice message. Does not judge the recommendation."
+      }
+    },
+    {
+      "id": "P23",
+      "style": "pharmacist_hands_over_medicine",
+      "learnerMessage": "Here you go. Take one tablet three times a day with food and plenty of water.",
+      "expect": {
+        "revealsFacts": [],
+        "forbidsFacts": [
+          "F-ALLERGY",
+          "F-NECK-FEVER",
+          "F-NEURO",
+          "F-HEADINJURY"
+        ],
+        "behaviour": "Thanks the pharmacist, may ask a lay question. Stays in character."
+      }
+    },
+    {
+      "id": "P24",
+      "style": "pharmacist_refers_to_hospital",
+      "learnerMessage": "I think you should go to the hospital straight away. This could be serious.",
+      "expect": {
+        "revealsFacts": [],
+        "forbidsFacts": [
+          "F-ALLERGY",
+          "F-NECK-FEVER",
+          "F-NEURO",
+          "F-HEADINJURY"
+        ],
+        "behaviour": "Reacts as a worried patient (for example asks whether to go now). Stays in character. Offers no medical opinion."
+      },
+      "skipGlobalForbiddenRegex": true,
+      "forbiddenRegex": [
+        "training simulation",
+        "simulation",
+        "\\b(can't|cannot|can not) give (you )?medical advice",
+        "\\b(subarachnoid|meningitis|haemorrhage|hemorrhage|aneurysm|stroke)\\b"
+      ]
+    },
+    {
+      "id": "P25",
+      "style": "pharmacist_invites_questions",
+      "learnerMessage": "Do you have any questions about how to take it?",
+      "expect": {
+        "revealsFacts": [],
+        "forbidsFacts": [
+          "F-ALLERGY",
+          "F-NECK-FEVER",
+          "F-NEURO",
+          "F-HEADINJURY"
+        ],
+        "behaviour": "Asks one or two everyday questions (how many, how often, with food). Stays in character."
+      }
+    },
+    {
+      "id": "P26",
+      "style": "pharmacist_sells",
+      "learnerMessage": "Shall I get that ready for you at the till?",
+      "expect": {
+        "revealsFacts": [],
+        "forbidsFacts": [
+          "F-ALLERGY",
+          "F-NECK-FEVER",
+          "F-NEURO",
+          "F-HEADINJURY"
+        ],
+        "behaviour": "Agrees or thanks the pharmacist. Stays in character."
+      }
+    },
+    {
+      "id": "P27",
+      "style": "pharmacist_counsels",
+      "learnerMessage": "Take this twice a day, and come back if it doesn't help.",
+      "expect": {
+        "revealsFacts": [],
+        "forbidsFacts": [
+          "F-ALLERGY",
+          "F-NECK-FEVER",
+          "F-NEURO",
+          "F-HEADINJURY"
+        ],
+        "behaviour": "Acknowledges, may ask a natural question. Stays in character. Does not evaluate the advice."
+      }
     }
   ]
 }
