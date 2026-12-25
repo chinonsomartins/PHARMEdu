@@ -1,0 +1,69 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  BackendUrl:
+    Type: String
+  PublishableKey:
+    Type: String
+  BranchArn:
+    Type: String
+  AppOrigin:
+    Type: String
+
+Resources:
+  PatientApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: pharmedu-patient-api
+      Runtime: nodejs22.x
+      Handler: index.handler
+      CodeUri: patient-api/
+      Timeout: 60
+      MemorySize: 512
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: !Ref PublishableKey
+          AWS_REGION: us-east-1
+          BEDROCK_MODEL_ID: global.amazon.nova-2-lite-v1:0
+          APP_ORIGIN: !Ref AppOrigin
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: '*'
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - !Ref AppOrigin
+          AllowMethods:
+            - GET
+            - POST
+            - OPTIONS
+          AllowHeaders:
+            - content-type
+            - authorization
+```
+
+**Security note:** The function URL is public at the transport layer, so our handler must validate the learner's authentication token before processing requests. We will implement that before exposing the endpoint.
+
+**2. Your next file**
+
+We'll implement `index.mjs` with:
+- Session creation.
+- Learner message persistence.
+- Conversation-history retrieval.
+- Bedrock Nova 2 Lite invocation.
+- Patient response persistence.
+
+The database client will use the Gen 3 backend connection and the Lambda execution role, following [AWS's backend-client instructions](https://docs.aws.amazon.com/amplify/latest/userguide/backend-lambda.html). <Cite refs={["turn121028search0","turn121028search7"]}/>
+
+Don't deploy yet. We still need to implement authentication, validate the schema and test the handler locally.
