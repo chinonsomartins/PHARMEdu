@@ -13,8 +13,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import BrandMark from "../../components/BrandMark";
 import {
   submitRecommendation,
-  type CareDecision,
+    type CareDecision,
 } from "../../services/recommendationApi";
+import { getSession } from "../../services/consultationApi";
 
 
 type SpeechAlternative = {
@@ -104,10 +105,10 @@ export default function RecommendationPage() {
   const [decision, setDecision] = useState<CareDecision | "">("");
   const [reasoning, setReasoning] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+    const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [listening, setListening] = useState(false);
-
   const speechRecognitionRef =
     useRef<SpeechRecognitionInstance | null>(null);
 
@@ -158,9 +159,15 @@ export default function RecommendationPage() {
       }
     };
 
-    recognition.onerror = (event) => {
+        recognition.onerror = (event) => {
       setListening(false);
-      setError(`Voice recognition error: ${event.error}`);
+      const messages: Record<string, string> = {
+        "not-allowed": "Microphone access is blocked. Allow it in your browser, or type your response.",
+        "no-speech": "No speech was heard. Try again, or type your response.",
+        "audio-capture": "No microphone was found. You can type your response.",
+        network: "Voice typing needs an internet connection. You can type your response.",
+      };
+      setError(messages[event.error] ?? "Voice typing stopped. You can type your response.");
     };
 
     recognition.onend = () => {
@@ -185,23 +192,59 @@ export default function RecommendationPage() {
   }, []);
 
 
+  // Stop a submitted consultation from being submitted again
+  useEffect(() => {
+    if (!sessionId) return;
+
+    let active = true;
+
+    getSession(sessionId)
+      .then((session) => {
+        if (!active) return;
+
+        setSubmitted(
+          session.status === "submitted" ||
+          session.status === "completed"
+        );
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not load this consultation."
+        );
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [sessionId]);
+
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!sessionId || !decision || !reasoning.trim() || submitting) {
+    if (!sessionId || !decision || !reasoning.trim() || submitting || checking || submitted) {
       return;
     }
 
+    speechRecognitionRef.current?.stop();
     setSubmitting(true);
     setError("");
-
     try {
       await submitRecommendation(sessionId, {
-  decision,
-  reasoning: reasoning.trim(),
-});
+        decision,
+        reasoning: reasoning.trim(),
+      });
 
-navigate(`/consultation/${sessionId}/assessing`);
+navigate(`/consultation/${sessionId}/assessing`, {
+        replace: true,
+      });
     } catch (err) {
       setError(
         err instanceof Error
@@ -288,11 +331,15 @@ navigate(`/consultation/${sessionId}/assessing`);
               submitted successfully.
             </p>
 
-            <p className="recommendation-next-note">
-              Your assessment results will be displayed
-              in the next stage when the assessment service
-              is connected.
-            </p>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() =>
+                navigate(`/consultation/${sessionId}/assessing`)
+              }
+            >
+              Continue to assessment
+            </button>
           </section>
         ) : (
           <form
@@ -399,7 +446,7 @@ navigate(`/consultation/${sessionId}/assessing`);
               <button
                 type="submit"
                 className="primary-button recommendation-submit-button"
-                disabled={!decision || !reasoning.trim() || submitting}
+                disabled={!decision || !reasoning.trim() || submitting || checking}
               >
                 {submitting ? "Submitting..." : "Submit Recommendation"}
                 {submitting ? (

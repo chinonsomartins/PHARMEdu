@@ -39,8 +39,15 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+    const [error, setError] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
+  const user = JSON.parse(sessionStorage.getItem("pharmedu_user") ?? "null");
+  const isGuest = user?.accountType === "guest";
+
+  function handleSignOut() {
+    sessionStorage.removeItem("pharmedu_user");
+    navigate("/");
+  }
 
   useEffect(() => {
     let active = true;
@@ -56,9 +63,9 @@ export default function DashboardPage() {
       <button className="dashboard-brand-button" onClick={() => navigate("/dashboard")} aria-label="Go to dashboard"><BrandMark compact/></button>
       <div className="dashboard-nav-divider"/>
       <button className="dashboard-nav-link" onClick={() => navigate("/dashboard")}><Home size={21} fill="currentColor"/><span>Dashboard</span></button>
-      <div className="dashboard-account-wrap">
+            <div className="dashboard-account-wrap">
         <button className="dashboard-account-button" onClick={() => setAccountOpen((open) => !open)} aria-expanded={accountOpen} aria-label="Open account menu"><span className="account-avatar"><UserRound size={24} fill="white"/></span><ChevronDown size={20}/></button>
-        {accountOpen && <div className="account-menu"><div className="account-menu-label">Guest demo</div><button onClick={() => navigate("/")}><LogOut size={17}/> Exit demo</button></div>}
+        {accountOpen && <div className="account-menu"><div className="account-menu-label">{isGuest ? "Guest demo" : user?.fullName}</div><button onClick={handleSignOut}><LogOut size={17}/> {isGuest ? "Exit demo" : "Sign out"}</button></div>}
       </div>
     </header>
 

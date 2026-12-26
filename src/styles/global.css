@@ -3927,4 +3927,22 @@ body,
     font-size: 0.81rem;
   }
 }
+/* Missing styles */
+.briefing-error {
+  margin: 10px 0 0;
+  color: #9f1239;
+  font-weight: 700;
+}
 
+.consultation-error {
+  margin: 40px auto;
+  max-width: 480px;
+  padding: 28px;
+  border-radius: 19px;
+  background: #fff;
+  text-align: center;
+}
+
+.scenario-card--disabled {
+  opacity: 0.6;
+}

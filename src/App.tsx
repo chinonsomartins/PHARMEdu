@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import WelcomePage from "./pages/Welcome/WelcomePage";
 import LoginPage from "./pages/Login/LoginPage";
 import DashboardPage from "./pages/Dashboard/DashboardPage";
@@ -7,13 +7,19 @@ import ConsultationPage from "./pages/Consultation/ConsultationPage";
 import RecommendationPage from "./pages/Recommendation/RecommendationPage";
 import AssessmentLoadingPage from "./pages/AssessmentLoading/AssessmentLoadingPage";
 
-
+// Demo-only check. The real backend must still verify every request.
+function RequireUser() {
+  return sessionStorage.getItem("pharmedu_user")
+    ? <Outlet />
+    : <Navigate to="/login" replace />;
+}
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<WelcomePage />} />
+            <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireUser />}>
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route
         path="/scenario/:scenarioId"
@@ -29,8 +35,9 @@ export default function App() {
       />
       <Route
         path="/consultation/:sessionId/assessing"
-        element={<AssessmentLoadingPage />}
+                element={<AssessmentLoadingPage />}
       />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
