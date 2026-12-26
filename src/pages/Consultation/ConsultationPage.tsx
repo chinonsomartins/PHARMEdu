@@ -17,9 +17,12 @@ import {
 } from "react-router-dom";
 import BrandMark from "../../components/BrandMark";
 import {
+  getSession,
   sendMessage,
   type ChatMessage,
+  type SessionDetails,
 } from "../../services/consultationApi";
+import { getScenarios } from "../../services/scenariosApi";
 
 type ConsultationNavigationState = {
   scenarioTitle?: string;
@@ -62,10 +65,52 @@ export default function ConsultationPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const [showEndConfirmation, setShowEndConfirmation] =
+    const [showEndConfirmation, setShowEndConfirmation] =
     useState(false);
-  const scenarioTitle =
-    navigationState?.scenarioTitle || "Patient Consultation";
+  const [scenarioTitle, setScenarioTitle] = useState(
+    navigationState?.scenarioTitle || "Patient Consultation"
+  );
+  const [status, setStatus] =
+    useState<SessionDetails["status"] | null>(null);
+
+  const isActive = status === "active";
+  const isSubmitted =
+    status === "submitted" || status === "completed";
+
+  // Reload the saved conversation whenever this page opens
+  useEffect(() => {
+    if (!sessionId) return;
+
+    let active = true;
+
+    getSession(sessionId)
+      .then(async (session) => {
+        if (!active) return;
+
+        setMessages(session.messages);
+        setStatus(session.status);
+
+        const scenarios = await getScenarios().catch(() => []);
+        const scenario = scenarios.find(
+          (item) => item.scenarioId === session.scenarioId
+        );
+
+        if (active && scenario) setScenarioTitle(scenario.title);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not load this consultation."
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [sessionId]);
 
 
   useEffect(() => {
@@ -75,9 +120,9 @@ export default function ConsultationPage() {
   }, [messages, sending]);
 
   async function handleSendMessage() {
-    const trimmedMessage = input.trim();
+        const trimmedMessage = input.trim();
 
-    if (!trimmedMessage || sending || !sessionId) return;
+    if (!trimmedMessage || sending || !sessionId || !isActive) return;
 
     setSending(true);
     setError("");
@@ -170,22 +215,22 @@ export default function ConsultationPage() {
                 <UserRound size={25} />
               </div>
 
-              
+
 
               <div className="chat-patient-info">
                 <h2>Patient</h2>
                 <span>
                   <i className="online-indicator" />
-                  Consultation in progress
+                  {isSubmitted
+                    ? "Consultation submitted"
+                    : "Consultation in progress"}
                 </span>
               </div>
-
               <span className="chat-status">
                 <Clock3 size={15} />
-                Active
+                {isSubmitted ? "Closed" : "Active"}
               </span>
             </div>
-
             <div
               className="chat-messages"
               aria-live="polite"
@@ -199,8 +244,8 @@ export default function ConsultationPage() {
                 <div
                   key={message.messageId}
                   className={`chat-message ${message.role === "learner"
-                      ? "chat-message--learner"
-                      : "chat-message--patient"
+                    ? "chat-message--learner"
+                    : "chat-message--patient"
                     }`}
                 >
                   {message.role === "patient" && (
@@ -247,14 +292,18 @@ export default function ConsultationPage() {
               <input
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Type your question to the patient..."
-                disabled={sending}
+                placeholder={
+                  isSubmitted
+                    ? "This consultation has been submitted."
+                    : "Type your question to the patient..."
+                }
+                disabled={sending || !isActive}
                 aria-label="Your message"
               />
 
               <button
                 type="submit"
-                disabled={!input.trim() || sending}
+                disabled={!input.trim() || sending || !isActive}
                 aria-label="Send message"
               >
                 <Send size={19} />
@@ -266,17 +315,21 @@ export default function ConsultationPage() {
               will be used for the assessment.
             </p>
             <div className="end-consultation-area">
-  <button
-    className="end-consultation-button"
-    onClick={() => setShowEndConfirmation(true)}
-    disabled={sending}
-  >
-    <CheckCircle2 size={19} />
-    End Consultation
-  </button>
-</div>
+              <button
+                className="end-consultation-button"
+                onClick={() =>
+                  isSubmitted
+                    ? navigate(`/consultation/${sessionId}/assessing`)
+                    : setShowEndConfirmation(true)
+                }
+                disabled={sending || (!isActive && !isSubmitted)}
+              >
+                <CheckCircle2 size={19} />
+                {isSubmitted ? "Continue to Assessment" : "End Consultation"}
+              </button>
+            </div>
           </section>
-          
+
 
           <aside className="consultation-side-panel">
             <div className="consultation-guide-icon">
@@ -313,52 +366,52 @@ export default function ConsultationPage() {
             </div>
           </aside>
         </div>
-        
+
       </section>
-      
 
-{showEndConfirmation && (
-  <div className="end-consultation-overlay">
-    <div
-      className="end-consultation-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="end-consultation-title"
-    >
-      <div className="end-consultation-icon">
-        <CheckCircle2 size={30} />
-      </div>
 
-      <h2 id="end-consultation-title">
-        End consultation?
-      </h2>
+      {showEndConfirmation && (
+        <div className="end-consultation-overlay">
+          <div
+            className="end-consultation-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="end-consultation-title"
+          >
+            <div className="end-consultation-icon">
+              <CheckCircle2 size={30} />
+            </div>
 
-      <p>
-        Are you sure you want to finish speaking
-        with this patient and proceed to your
-        care recommendation?
-      </p>
+            <h2 id="end-consultation-title">
+              End consultation?
+            </h2>
 
-      <div className="end-consultation-actions">
-        <button
-          className="cancel-consultation-button"
-          onClick={() => setShowEndConfirmation(false)}
-        >
-          Continue Consultation
-        </button>
+            <p>
+              Are you sure you want to finish speaking
+              with this patient and proceed to your
+              care recommendation?
+            </p>
 
-        <button
-          className="confirm-consultation-button"
-          onClick={() =>
-            navigate(`/recommendation/${sessionId}`)
-          }
-        >
-          Yes, End Consultation
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+            <div className="end-consultation-actions">
+              <button
+                className="cancel-consultation-button"
+                onClick={() => setShowEndConfirmation(false)}
+              >
+                Continue Consultation
+              </button>
+
+              <button
+                className="confirm-consultation-button"
+                onClick={() =>
+                  navigate(`/recommendation/${sessionId}`)
+                }
+              >
+                Yes, End Consultation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <footer className="consultation-footer">
         PHARMEDU <span>•</span> PRACTISE WITH PURPOSE
       </footer>

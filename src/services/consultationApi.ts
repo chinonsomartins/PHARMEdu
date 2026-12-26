@@ -1,7 +1,9 @@
 
 import {
-  createMockReply,
+    createMockReply,
   createMockSession,
+  getMockSession,
+  type MockSession,
   type StartSessionResponse,
   type SendMessageResponse,
 } from "../mocks/consultation.mock";
@@ -45,6 +47,31 @@ export async function startSession(
   return response.json() as Promise<StartSessionResponse>;
 }
 
+export type SessionDetails = MockSession;
+
+/** PROPOSED: GET /api/sessions/{sessionId}. Confirm with the backend engineer. */
+export async function getSession(
+  sessionId: string
+): Promise<SessionDetails> {
+  if (USE_MOCK_DATA) {
+    return getMockSession(sessionId);
+  }
+
+  if (!API_BASE_URL) {
+    throw new Error("VITE_API_BASE_URL is missing.");
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Could not load this consultation.");
+  }
+
+  return response.json() as Promise<SessionDetails>;
+}
+
 export async function sendMessage(
   sessionId: string,
   data: SendMessageRequest
@@ -59,7 +86,7 @@ export async function sendMessage(
   }
 
   const response = await fetch(
-    `${API_BASE_URL}/api/sessions/${sessionId}/messages`,
+    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}/messages`,
     {
       method: "POST",
       headers: {
