@@ -10,7 +10,10 @@ import { mockScenarios } from '../src/data/scenarios';
 
 const MAX_TURNS = 30;
 const DAILY_SESSION_CAP = Number(process.env.DAILY_SESSION_CAP) || 200;
-const db = createClient(process.env.BACKEND_URL ?? 'http://localhost:3001', {
+// Amplify sets AMPLIFY_BACKEND_URL on a deployment. The region is needed to sign requests.
+const BACKEND_URL = process.env.AMPLIFY_BACKEND_URL ?? 'http://localhost:3001';
+process.env.AWS_REGION ??= 'us-east-1';
+const db = createClient(BACKEND_URL, {
   awsCredentialsProvider: fromNodeProviderChain(),
 });
 const app = new Hono();
@@ -61,7 +64,7 @@ app.post('/api/sessions', async (c) => {
   setCookie(c, `guest_${session.data.id}`, token, {
     httpOnly: true,
     sameSite: 'Strict',
-    secure: process.env.NODE_ENV === 'production',
+    secure: BACKEND_URL.startsWith('https'),
     path: '/api/sessions',
     maxAge: 60 * 60 * 24,
   });
