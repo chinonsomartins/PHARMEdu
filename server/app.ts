@@ -102,4 +102,32 @@ app.post('/api/sessions/:id/messages', async (c) => {
   });
 });
 
+const DECISIONS = ['urgent_referral', 'routine_gp_appointment', 'recommend_otc_analgesia', 'reassure_self_care'];
+
+app.post('/api/sessions/:id/recommendation', async (c) => {
+  const id = c.req.param('id');
+  const token = getCookie(c, `guest_${id}`);
+  if (!token) return c.json({ error: 'Session not found' }, 404);
+
+  const body = await c.req.json<{ decision?: string; reasoning?: string }>().catch(() => null);
+  const decision = body?.decision ?? '';
+  const reasoning = typeof body?.reasoning === 'string' ? body.reasoning.trim() : '';
+  if (!DECISIONS.includes(decision) || !reasoning || reasoning.length > 2000) {
+    return c.json({ error: 'Invalid recommendation' }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const { data, error } = await db.from('sessions')
+    .update({ care_decision: decision, care_reasoning: reasoning, status: 'submitted', submitted_at: now, updated_at: now })
+    .eq('id', id).eq('guest_token_hash', hash(token)).eq('status', 'in_progress')
+    .select('id').maybeSingle();
+  if (error) {
+    console.error(error);
+    return c.json({ error: 'Could not submit' }, 500);
+  }
+  if (!data) return c.json({ error: 'Session not found or already submitted' }, 409);
+
+  return c.json({ submissionId: id, sessionId: id, status: 'submitted' }, 201);
+});
+
 serve({ fetch: app.fetch, port: Number(process.env.PORT) || 3000 });
