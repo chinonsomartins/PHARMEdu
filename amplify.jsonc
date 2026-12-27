@@ -1,20 +1,13 @@
 {
   "name": "pharmedu",
-  "env": {
-    "production": {},
-    "preview": {}
-  },
+  "env": { "production": {}, "preview": {} },
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    "build": "VITE_USE_MOCK_DATA=false VITE_API_BASE_URL=https://REPLACE-WITH-LIVE-URL npm run build && npm run build:server && npx -y @aws-amplifygen3/adapter-nodejs@1.0.0 build --entrypoint server/index.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
   },
+  "spa_fallback": "/index.html",
   "backend": {
-    "auth": {
-      "appName": "PHARMEdu",
-      "emailAndPassword": {
-        "enabled": true
-      }
-    }
+    "auth": { "appName": "PHARMEdu", "emailAndPassword": { "enabled": true } }
   }
 }
