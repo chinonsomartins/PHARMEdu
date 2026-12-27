@@ -6,7 +6,7 @@ A pharmacy consultation trainer. The learner acts as the pharmacist while an AI-
 
 ## Status
 
-Pre-MVP. Milestone M1 (contracts and scenario/rubric outline) in progress. Contract version: `0.1`.
+Pre-MVP. Working locally: guest sessions, saved chat, recommendation submission and a daily session limit. Patient replies are placeholders. Scoring, results, sign-in and deployment are not built yet. Contract version: `0.1`.
 
 ## Core design principle
 
@@ -15,18 +15,23 @@ The generative model writes patient dialogue. **It never calculates or overrides
 ## How it works
 
 1. Learner enters through guest demo access and starts the headache scenario.
-2. Learner chats with the AI patient (Amazon Bedrock, invoked from a backend Lambda).
+2. Learner chats with a simulated patient through the API server. (Replies are placeholders until Amazon Bedrock is connected.)
 3. Learner submits a care decision.
 4. Backend extracts learner actions and validates each against the stored transcript.
 5. The pure TypeScript scoring engine applies the fixed rubric and evaluates critical safety rules.
 6. Frontend shows domain scores, missed actions, separate safety flags and the consequence reveal.
 
+Steps 4 to 6 are planned and not yet connected.
+
 ## Repository structure
 
 ```
-amplify/                     AWS Amplify Gen 2 backend (auth, data, Lambda functions)
+amplify.jsonc                AWS Amplify Gen 3 configuration
+server/                      API server (sessions, messages, recommendation)
+migrations/                  PostgreSQL table changes
+functions/patient-api/       Bedrock patient prototype, not yet merged into the server
 src/                         React + TypeScript frontend
-packages/assessment-engine/  Pure TypeScript extraction, evidence validation, scoring (no AWS SDK)
+packages/assessment-engine/  Pure TypeScript extraction and evidence validation (no AWS SDK)
 scenarios/headache/          scenario.json, rubric.json, patient prompt
 tests/                       Fixtures and integration tests
 docs/                        Contracts, decisions, rubric notes, clinical review log
@@ -36,21 +41,21 @@ Folders are added as each workstream starts; see the implementation plan for the
 
 ## Scenario data visibility
 
-| Class | Content | Location | Allowed recipients |
-|---|---|---|---|
-| A | `metadata`, `openingMessage` | `scenario.json` | Browser |
-| B | `patientProfile`, `hiddenFacts`, `responsePolicy` | `scenario.json` | Patient-prompt Lambda only |
-| C | `expectedActions`, `rubric`, safety items, consequences | `rubric.json` | Assessment Lambda only |
+| Class | Content                                                 | Location        | Allowed recipients              |
+| ----- | ------------------------------------------------------- | --------------- | ------------------------------- |
+| A     | `metadata`, `openingMessage`                            | `scenario.json` | Browser                         |
+| B     | `patientProfile`, `hiddenFacts`, `responsePolicy`       | `scenario.json` | Patient simulation backend only |
+| C     | `expectedActions`, `rubric`, safety items, consequences | `rubric.json`   | Assessment backend only         |
 
 Note: the repository is public for the hackathon, so these files are readable on GitHub. "Protected" means never sent to the learner's browser at runtime, not hidden from the repository. See decision D-007.
 
 ## Team and ownership
 
-| Member | Area |
-|---|---|
-| Nonso | Scenario, rubric, patient prompt, extraction, evidence validation, scoring, tests |
-| Ella | AWS Amplify, auth, data, Lambda APIs, Bedrock integration, deployment |
-| Victory | React frontend, consultation and results UI, demo |
+| Member  | Area                                                                              |
+| ------- | --------------------------------------------------------------------------------- |
+| Nonso   | Scenario, rubric, patient prompt, extraction, evidence validation, scoring, tests |
+| Ella    | AWS Amplify, database, API server, Bedrock integration, deployment                |
+| Victory | React frontend, consultation and results UI, demo                                 |
 
 ## Contributing workflow
 
@@ -63,7 +68,22 @@ Note: the repository is public for the hackathon, so these files are readable on
 
 ## Getting started
 
-Setup instructions are added as the frontend, backend and engine packages land.
+Requires Node 22.12+, Docker and an AWS CLI version that includes Amplify Gen 3.
+
+```bash
+npm install
+aws amplifygen3 local run                 # terminal 1: database and website
+aws amplifygen3 local migration apply     # terminal 2: create tables
+PORT=8787 npx tsx server/app.ts           # terminal 2: API
+npm run dev                               # terminal 3: only if the website isn't running
+```
+
+Create `.env.local`, using the port your website runs on:
+
+```
+VITE_USE_MOCK_DATA=false
+VITE_API_BASE_URL=http://localhost:5173
+```
 
 ## License
 
