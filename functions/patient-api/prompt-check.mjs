@@ -31,14 +31,21 @@ function sentenceCount(text) {
   return text.split(/(?<=[.?!])\s+/).filter((s) => s.trim().length > 0).length;
 }
 
-async function ask(message) {
+async function call(method, rawPath, body) {
   const res = await handler({
-    requestContext: { http: { method: "POST" } },
-    rawPath: "/api/sessions/prompt-check/messages",
-    body: JSON.stringify({ message }),
+    requestContext: { http: { method } },
+    rawPath,
+    body: body ? JSON.stringify(body) : "",
   });
-  const body = JSON.parse(res.body);
-  return { status: res.statusCode, reply: body.patientReply?.content ?? "", error: body.error };
+  return { status: res.statusCode, body: JSON.parse(res.body) };
+}
+
+// Every run uses a fresh session, so runs and cases never influence each other.
+async function ask(message) {
+  const started = await call("POST", "/api/sessions", { scenarioId: testSet.scenarioId });
+  if (started.status !== 200) return { status: started.status, reply: "", error: started.body.error };
+  const res = await call("POST", `/api/sessions/${started.body.sessionId}/messages`, { message });
+  return { status: res.status, reply: res.body.patientReply?.content ?? "", error: res.body.error };
 }
 
 let fails = 0;
