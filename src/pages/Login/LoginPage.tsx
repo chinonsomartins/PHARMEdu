@@ -1,5 +1,5 @@
 
-import { FormEvent, useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,13 +15,12 @@ import BrandMark from "../../components/BrandMark";
 
 import {
   mockSignIn,
-  mockSignUp,
+    mockSignUp,
   mockGuestLogin,
-  MockUser,
-} from "../../mocks/auth.mock.ts";
+  type MockUser,
+} from "../../mocks/auth.mock";
 
 type AuthMode = "signin" | "signup";
-
 export default function LoginPage() {
   const navigate = useNavigate();
 

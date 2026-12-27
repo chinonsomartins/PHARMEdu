@@ -1,4 +1,7 @@
 
+
+import { markMockSessionSubmitted } from "../mocks/consultation.mock";
+
 export type CareDecision =
   | "urgent_referral"
   | "routine_gp_appointment"
@@ -37,8 +40,9 @@ export async function submitRecommendation(
     throw new Error("Please complete both recommendation fields.");
   }
 
-  if (USE_MOCK_DATA) {
+    if (USE_MOCK_DATA) {
     await new Promise((resolve) => window.setTimeout(resolve, 600));
+    markMockSessionSubmitted(sessionId);
 
     return {
       submissionId: `mock-submission-${sessionId}`,

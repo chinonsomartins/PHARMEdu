@@ -16,15 +16,6 @@ import { getScenarios } from "../../services/scenariosApi";
 import type { ScenarioSummary } from "../../data/scenarios";
 import { startSession } from "../../services/consultationApi";
 
-const learningObjectives = [
-    "Gather information about the headache, including its onset, duration and severity.",
-    "Explore associated symptoms and how the condition has progressed.",
-    "Establish the patient's medication and allergy history.",
-    "Screen for important safety concerns.",
-    "Make and justify an appropriate care decision.",
-];
-
-
 function FloatingDecor() {
   return <div className="dashboard-decor" aria-hidden="true">
     <span className="float-plus float-plus--one"><Plus/></span><span className="float-plus float-plus--two"><Plus/></span><span className="float-plus float-plus--three"><Plus/></span>
@@ -215,10 +206,9 @@ export default function ScenarioBriefingPage() {
                         </div>
                     </div>
 
+                    
                     <p className="briefing-description">
-                        An adult woman visits a community pharmacy
-                        seeking help with a headache that started
-                        earlier today.
+                        {scenario.introduction}
                     </p>
 
                 </section>
@@ -261,7 +251,7 @@ export default function ScenarioBriefingPage() {
                     </div>
 
                     <ul className="briefing-objectives">
-                        {learningObjectives.map((objective, index) => (
+                        {scenario.learningObjectives?.map((objective, index) => (
                             <li key={index}>
                                 <span className="objective-number">
                                     {index + 1}
