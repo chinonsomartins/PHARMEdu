@@ -9,6 +9,7 @@ import scenario from '../scenarios/headache/scenario.json';
 import { mockScenarios } from '../src/data/scenarios';
 
 const MAX_TURNS = 30;
+const DAILY_SESSION_CAP = Number(process.env.DAILY_SESSION_CAP) || 200;
 const db = createClient(process.env.BACKEND_URL ?? 'http://localhost:3001', {
   awsCredentialsProvider: fromNodeProviderChain(),
 });
@@ -23,6 +24,15 @@ app.post('/api/sessions', async (c) => {
   const body = await c.req.json<{ scenarioId?: string; message?: string }>().catch(() => null);
   const { scenarioId, version } = scenario.metadata;
   if (body?.scenarioId !== scenarioId) return c.json({ error: 'Unknown scenario' }, 400);
+
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const recent = await db.from('sessions')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', since);
+  if (recent.error) return c.json({ error: 'Could not start session' }, 500);
+  if ((recent.count ?? 0) >= DAILY_SESSION_CAP) {
+    return c.json({ error: 'Daily practice limit reached. Try again tomorrow.' }, 429);
+  }
 
   const token = randomBytes(32).toString('base64url');
   const session = await db.from('sessions').insert({
