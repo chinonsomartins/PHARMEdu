@@ -5,14 +5,14 @@ export interface AssessmentResponse {
   status: "completed";
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { apiRequest } from "./apiClient";
+
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA !== "false";
 
 /**
- * Starts assessment of the learner's consultation.
+ * Gets the assessment result.
  *
- * The backend evaluates the consultation transcript
- * together with the submitted care recommendation.
+ * Submitting the recommendation is what starts the assessment.
  */
 export async function runAssessment(
   sessionId: string
@@ -29,27 +29,15 @@ export async function runAssessment(
       sessionId,
       status: "completed",
     };
-  }
-
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_BASE_URL is missing.");
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}/assessment`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
     }
+
+  const result = await apiRequest<AssessmentResponse>(
+    `/api/sessions/${encodeURIComponent(sessionId)}/assessment`
   );
 
-  if (!response.ok) {
-    throw new Error(
-      `Assessment could not be completed (HTTP ${response.status}).`
-    );
+  if (result.status !== "completed") {
+    throw new Error("Your assessment is still being processed. Try again.");
   }
 
-  return (await response.json()) as AssessmentResponse;
+  return result;
 }
