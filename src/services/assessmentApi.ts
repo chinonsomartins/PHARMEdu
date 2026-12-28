@@ -5,14 +5,16 @@ export interface AssessmentResponse {
   status: "completed";
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA !== "false";
+import { apiRequest } from "./apiClient";
+import { mockAssessment } from "../mocks/assessment.mock";
+import { getMockSession } from "../mocks/consultation.mock";
+import type { CareDecision } from "./recommendationApi";
 
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA !== "false";
 /**
- * Starts assessment of the learner's consultation.
+ * Gets the assessment result.
  *
- * The backend evaluates the consultation transcript
- * together with the submitted care recommendation.
+ * Submitting the recommendation is what starts the assessment.
  */
 export async function runAssessment(
   sessionId: string
@@ -29,27 +31,95 @@ export async function runAssessment(
       sessionId,
       status: "completed",
     };
-  }
-
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_BASE_URL is missing.");
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}/assessment`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
     }
+
+  const result = await apiRequest<AssessmentResponse>(
+    `/api/sessions/${encodeURIComponent(sessionId)}/assessment`
   );
 
-  if (!response.ok) {
-    throw new Error(
-      `Assessment could not be completed (HTTP ${response.status}).`
+  if (result.status !== "completed") {
+    throw new Error("Your assessment is still being processed. Try again.");
+  }
+
+    return result;
+}
+
+export interface AssessmentResult {
+  assessmentId: string;
+  sessionId: string;
+  scenarioId: string;
+  status: "completed";
+  score: {
+    total: number;
+    max: number;
+    percentage: number;
+  };
+  domainScores: Array<{
+    domainId: string;
+    label: string;
+    score: number;
+    maxScore: number;
+  }>;
+  missedItems: Array<{
+    actionId: string;
+    label: string;
+    domainId: string;
+    pointsAwarded: number;
+    maxPoints: number;
+  }>;
+  safetyFlags: Array<{
+    safetyItemId: string;
+    severity: "high" | "critical";
+    title: string;
+    consequenceId: string;
+  }>;
+  consequences: Array<{
+    consequenceId: string;
+    title: string;
+    explanation: string;
+    learningPoint: string;
+  }>;
+  feedback: Array<{
+    type: "strength" | "improvement" | "general";
+    message: string;
+  }>;
+  careDecision: {
+    submitted: CareDecision;
+    expected: CareDecision;
+    correct: boolean;
+  };
+  evidence: Array<{
+    actionId: string;
+    detected: boolean;
+    messageIds: string[];
+  }>;
+  assessedAt: string;
+}
+
+export async function getAssessment(
+  sessionId: string
+): Promise<AssessmentResult> {
+  if (!USE_MOCK_DATA) {
+    return apiRequest<AssessmentResult>(
+      `/api/sessions/${encodeURIComponent(sessionId)}/assessment`
     );
   }
 
-  return (await response.json()) as AssessmentResponse;
+  await new Promise((resolve) => window.setTimeout(resolve, 500));
+
+  const { decision } = getMockSession(sessionId);
+
+  if (!decision) {
+    throw new Error("Submit your recommendation before viewing results.");
+  }
+
+  return {
+    ...mockAssessment,
+    sessionId,
+    careDecision: {
+      ...mockAssessment.careDecision,
+      submitted: decision,
+      correct: decision === mockAssessment.careDecision.expected,
+    },
+  };
 }

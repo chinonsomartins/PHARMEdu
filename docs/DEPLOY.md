@@ -14,3 +14,11 @@ After the first deploy, put the live URL in place of
 `https://REPLACE-WITH-LIVE-URL` in `amplify.jsonc`, then deploy again.
 
 Check: `<live URL>/api/health` should return `{"ok":true}`.
+
+## Bedrock access (once, after the app is created)
+
+```bash
+aws amplifygen3 integration connect bedrock --name patient-ai --app pharmedu --env production --arn arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:inference-profile/global.amazon.nova-2-lite-v1:0
+```
+
+Then deploy again.

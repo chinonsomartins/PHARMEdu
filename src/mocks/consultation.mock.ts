@@ -1,4 +1,6 @@
 
+import type { CareDecision } from "../services/recommendationApi";
+
 export type ChatMessage = {
   messageId: string;
   role: "learner" | "patient";
@@ -30,10 +32,10 @@ export type SendMessageResponse = {
 export type MockSession = {
   sessionId: string;
   scenarioId: string;
-  status: SessionStatus;
+    status: SessionStatus;
   messages: ChatMessage[];
+  decision?: CareDecision;
 };
-
 // Mock sessions are kept in sessionStorage so a page refresh does not lose them.
 const STORAGE_KEY = "pharmedu_mock_sessions";
 
@@ -66,14 +68,18 @@ export function getMockSession(sessionId: string): MockSession {
   return { ...session, messages: [...session.messages] };
 }
 
-export function markMockSessionSubmitted(sessionId: string) {
-  const session = mockSessions[sessionId];
 
+export function markMockSessionSubmitted(
+  sessionId: string,
+  decision: CareDecision
+) {
+  const session = mockSessions[sessionId];
   if (!session || session.status !== "active") {
     throw new Error("This consultation can no longer be submitted.");
   }
 
   session.status = "submitted";
+  session.decision = decision;
   saveSessions();
 }
 

@@ -1,6 +1,7 @@
 
 
 import { markMockSessionSubmitted } from "../mocks/consultation.mock";
+import { apiRequest } from "./apiClient";
 
 export type CareDecision =
   | "urgent_referral"
@@ -13,13 +14,14 @@ export interface RecommendationPayload {
   reasoning: string;
 }
 
+
 export interface RecommendationResponse {
-  submissionId: string;
   sessionId: string;
-  status: "submitted";
+  assessmentId: string;
+  sessionStatus: "submitted";
+  submittedAt: string;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA !== "false";
 
 /**
@@ -39,41 +41,29 @@ export async function submitRecommendation(
   if (!payload.decision || !payload.reasoning.trim()) {
     throw new Error("Please complete both recommendation fields.");
   }
-
-    if (USE_MOCK_DATA) {
+  if (USE_MOCK_DATA) {
     await new Promise((resolve) => window.setTimeout(resolve, 600));
-    markMockSessionSubmitted(sessionId);
+    markMockSessionSubmitted(sessionId, payload.decision);
 
     return {
-      submissionId: `mock-submission-${sessionId}`,
       sessionId,
-      status: "submitted",
+      assessmentId: `mock-assessment-${sessionId}`,
+      sessionStatus: "submitted",
+      submittedAt: new Date().toISOString(),
     };
   }
 
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_BASE_URL is missing.");
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}/recommendation`,
+  return apiRequest<RecommendationResponse>(
+    `/api/sessions/${encodeURIComponent(sessionId)}/recommendation`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify({
-        decision: payload.decision,
-        reasoning: payload.reasoning.trim(),
+        recommendation: {
+          decision: payload.decision,
+          reason: payload.reasoning.trim(),
+          medication: null,
+        },
       }),
     }
   );
-
-  if (!response.ok) {
-    throw new Error(
-      `Could not submit recommendation (HTTP ${response.status}).`
-    );
-  }
-
-  return (await response.json()) as RecommendationResponse;
 }

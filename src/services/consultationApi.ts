@@ -1,15 +1,15 @@
 
 import {
-    createMockReply,
+  createMockReply,
   createMockSession,
   getMockSession,
   type MockSession,
   type StartSessionResponse,
-  type SendMessageResponse,
+    type SendMessageResponse,
 } from "../mocks/consultation.mock";
+import { apiRequest } from "./apiClient";
 export type { ChatMessage } from "../mocks/consultation.mock";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA !== "false";
 
 export type StartSessionRequest = {
@@ -26,30 +26,17 @@ export async function startSession(
   if (USE_MOCK_DATA) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     return createMockSession(data.scenarioId);
-  }
+   }
 
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_BASE_URL is missing.");
-  }
-
-  const response = await fetch(`${API_BASE_URL}/api/sessions`, {
+  return apiRequest<StartSessionResponse>("/api/sessions", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(data),
   });
-
-  if (!response.ok) {
-    throw new Error("Could not start consultation.");
-  }
-
-  return response.json() as Promise<StartSessionResponse>;
 }
 
 export type SessionDetails = MockSession;
 
-/** PROPOSED: GET /api/sessions/{sessionId}. Confirm with the backend engineer. */
+/** Live mode: details and messages come from two contract endpoints. */
 export async function getSession(
   sessionId: string
 ): Promise<SessionDetails> {
@@ -57,19 +44,16 @@ export async function getSession(
     return getMockSession(sessionId);
   }
 
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_BASE_URL is missing.");
-  }
+  const path = `/api/sessions/${encodeURIComponent(sessionId)}`;
 
-  const response = await fetch(
-    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}`
-  );
+  const [session, transcript] = await Promise.all([
+    apiRequest<Omit<SessionDetails, "messages">>(path),
+    apiRequest<{ messages: SessionDetails["messages"] }>(
+      `${path}/transcript`
+    ),
+  ]);
 
-  if (!response.ok) {
-    throw new Error("Could not load this consultation.");
-  }
-
-  return response.json() as Promise<SessionDetails>;
+  return { ...session, messages: transcript.messages };
 }
 
 export async function sendMessage(
@@ -81,24 +65,11 @@ export async function sendMessage(
     return createMockReply(sessionId, data.message);
   }
 
-  if (!API_BASE_URL) {
-    throw new Error("VITE_API_BASE_URL is missing.");
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}/messages`,
+  return apiRequest<SendMessageResponse>(
+    `/api/sessions/${encodeURIComponent(sessionId)}/messages`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(data),
     }
   );
-
-  if (!response.ok) {
-    throw new Error("Could not send your message.");
-  }
-
-  return response.json() as Promise<SendMessageResponse>;
 }

@@ -74,7 +74,8 @@ Requires Node 22.12+, Docker and an AWS CLI version that includes Amplify Gen 3.
 npm install
 aws amplifygen3 local run                 # terminal 1: database and website
 aws amplifygen3 local migration apply     # terminal 2: create tables
-PORT=8787 npx tsx server/app.ts           # terminal 2: API
+npm run build:server
+PATIENT_STUB=1 PORT=8787 node server/index.mjs   # remove PATIENT_STUB=1 for real AI (needs Bedrock)           # terminal 2: API
 npm run dev                               # terminal 3: only if the website isn't running
 ```
 
