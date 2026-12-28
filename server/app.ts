@@ -110,7 +110,7 @@ app.get('/api/sessions/:id', async (c) => {
   const token = getCookie(c, `guest_${id}`);
 
   if (!token) {
-    return c.json({ error: 'Session not found' }, 404);
+    return c.json({ error: { message: 'Session not found' } }, 404);
   }
 
   const session = await db.from('sessions')
@@ -120,7 +120,7 @@ app.get('/api/sessions/:id', async (c) => {
     .maybeSingle();
 
   if (session.error || !session.data) {
-    return c.json({ error: 'Session not found' }, 404);
+    return c.json({ error: { message: 'Session not found' } }, 404);
   }
 
   const messages = await db.from('messages')
@@ -130,7 +130,7 @@ app.get('/api/sessions/:id', async (c) => {
 
   if (messages.error) {
     console.error(messages.error);
-    return c.json({ error: 'Could not load consultation messages' }, 500);
+    return c.json({ error: { message: 'Could not load consultation messages' } }, 500);
   }
 
   const status = session.data.status === 'in_progress'
@@ -149,15 +149,15 @@ app.get('/api/sessions/:id', async (c) => {
 app.post('/api/sessions', async (c) => {
   const body = await c.req.json<{ scenarioId?: string; message?: string }>().catch(() => null);
   const { scenarioId, version } = scenario.metadata;
-  if (body?.scenarioId !== scenarioId) return c.json({ error: 'Unknown scenario' }, 400);
+  if (body?.scenarioId !== scenarioId) return c.json({ error: { message: 'Unknown scenario' } }, 400);
 
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const recent = await db.from('sessions')
     .select('id', { count: 'exact', head: true })
     .gte('created_at', since);
-  if (recent.error) return c.json({ error: 'Could not start session' }, 500);
+  if (recent.error) return c.json({ error: { message: 'Could not start session' } }, 500);
   if ((recent.count ?? 0) >= DAILY_SESSION_CAP) {
-    return c.json({ error: 'Daily practice limit reached. Try again tomorrow.' }, 429);
+    return c.json({ error: { message: 'Daily practice limit reached. Try again tomorrow.' } }, 429);
   }
 
   const token = randomBytes(32).toString('base64url');
@@ -169,7 +169,7 @@ app.post('/api/sessions', async (c) => {
   }).select('id, created_at').single();
   if (session.error) {
     console.error(session.error);
-    return c.json({ error: 'Could not start session' }, 500);
+    return c.json({ error: { message: 'Could not start session' } }, 500);
   }
 
   const opening = await db.from('messages').insert({
@@ -180,7 +180,7 @@ app.post('/api/sessions', async (c) => {
   }).select().single();
   if (opening.error) {
     console.error(opening.error);
-    return c.json({ error: 'Could not start session' }, 500);
+    return c.json({ error: { message: 'Could not start session' } }, 500);
   }
 
   // The browser sends this back by itself, so the frontend needs no token code.
@@ -203,22 +203,22 @@ app.post('/api/sessions', async (c) => {
 app.post('/api/sessions/:id/messages', async (c) => {
   const id = c.req.param('id');
   const token = getCookie(c, `guest_${id}`);
-  if (!token) return c.json({ error: 'Session not found' }, 404);
+  if (!token) return c.json({ error: { message: 'Session not found' } }, 404);
 
   const session = await db.from('sessions').select('status')
     .eq('id', id).eq('guest_token_hash', hash(token)).maybeSingle();
-  if (session.error || !session.data) return c.json({ error: 'Session not found' }, 404);
-  if (session.data.status !== 'in_progress') return c.json({ error: 'Session is closed' }, 409);
+  if (session.error || !session.data) return c.json({ error: { message: 'Session not found' } }, 404);
+  if (session.data.status !== 'in_progress') return c.json({ error: { message: 'Session is closed' } }, 409);
 
   const body = await c.req.json<{ scenarioId?: string; message?: string }>().catch(() => null);
   const content = typeof body?.message === 'string' ? body.message.trim() : '';
-  if (!content || content.length > 500) return c.json({ error: 'Message must be 1 to 500 characters' }, 400);
+  if (!content || content.length > 500) return c.json({ error: { message: 'Message must be 1 to 500 characters' } }, 400);
 
   const last = await db.from('messages').select('sequence_number')
     .eq('session_id', id).order('sequence_number', { ascending: false }).limit(1).single();
-  if (last.error) return c.json({ error: 'Could not send message' }, 500);
+  if (last.error) return c.json({ error: { message: 'Could not send message' } }, 500);
   const n = Number(last.data.sequence_number);
-  if ((n - 1) / 2 >= MAX_TURNS) return c.json({ error: 'Message limit reached' }, 429);
+  if ((n - 1) / 2 >= MAX_TURNS) return c.json({ error: { message: 'Message limit reached' } }, 429);
 
   const historyResult = await db.from('messages')
   .select('sender, content')
@@ -227,7 +227,7 @@ app.post('/api/sessions/:id/messages', async (c) => {
 
 if (historyResult.error) {
   console.error(historyResult.error);
-  return c.json({ error: 'Could not load conversation history' }, 500);
+  return c.json({ error: { message: 'Could not load conversation history' } }, 500);
 }
 
 let reply: string;
@@ -266,7 +266,7 @@ try {
 } catch (error) {
   console.error('Patient AI error:', error);
   return c.json({
-    error: 'The patient could not respond right now. Please try again.',
+    error: { message: 'The patient could not respond right now. Please try again.' },
   }, 503);
 }
   const saved = await db.from('messages').insert([
@@ -275,7 +275,7 @@ try {
   ]).select().order('sequence_number');
   if (saved.error) {
     console.error(saved.error);
-    return c.json({ error: 'Could not send message' }, 500);
+    return c.json({ error: { message: 'Could not send message' } }, 500);
   }
 
   return c.json({
@@ -291,13 +291,13 @@ const DECISIONS = ['urgent_referral', 'routine_gp_appointment', 'recommend_otc_a
 app.post('/api/sessions/:id/recommendation', async (c) => {
   const id = c.req.param('id');
   const token = getCookie(c, `guest_${id}`);
-  if (!token) return c.json({ error: 'Session not found' }, 404);
+  if (!token) return c.json({ error: { message: 'Session not found' } }, 404);
 
   const body = await c.req.json<{ recommendation?: { decision?: string; reason?: string } }>().catch(() => null);
   const decision = body?.recommendation?.decision ?? '';
   const reasoning = body?.recommendation?.reason?.trim() ?? '';
   if (!DECISIONS.includes(decision) || !reasoning || reasoning.length > 2000) {
-    return c.json({ error: 'Invalid recommendation' }, 400);
+    return c.json({ error: { message: 'Invalid recommendation' } }, 400);
   }
 
   const now = new Date().toISOString();
@@ -307,9 +307,9 @@ app.post('/api/sessions/:id/recommendation', async (c) => {
     .select('id').maybeSingle();
   if (error) {
     console.error(error);
-    return c.json({ error: 'Could not submit' }, 500);
+    return c.json({ error: { message: 'Could not submit' } }, 500);
   }
-  if (!data) return c.json({ error: 'Session not found or already submitted' }, 409);
+  if (!data) return c.json({ error: { message: 'Session not found or already submitted' } }, 409);
 
     return c.json({ sessionId: id, assessmentId: id, sessionStatus: 'submitted', submittedAt: now }, 201);
 });
@@ -317,15 +317,15 @@ app.post('/api/sessions/:id/recommendation', async (c) => {
 app.get('/api/sessions/:id/transcript', async (c) => {
   const id = c.req.param('id');
   const token = getCookie(c, `guest_${id}`);
-  if (!token) return c.json({ error: 'Session not found' }, 404);
+  if (!token) return c.json({ error: { message: 'Session not found' } }, 404);
 
   const session = await db.from('sessions').select('id')
     .eq('id', id).eq('guest_token_hash', hash(token)).maybeSingle();
-  if (session.error || !session.data) return c.json({ error: 'Session not found' }, 404);
+  if (session.error || !session.data) return c.json({ error: { message: 'Session not found' } }, 404);
 
   const messages = await db.from('messages').select('id, sender, content, created_at')
     .eq('session_id', id).order('sequence_number', { ascending: true });
-  if (messages.error) return c.json({ error: 'Could not load messages' }, 500);
+  if (messages.error) return c.json({ error: { message: 'Could not load messages' } }, 500);
   return c.json({ messages: (messages.data ?? []).map(toChat) });
 });
 
