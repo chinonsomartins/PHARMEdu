@@ -6,6 +6,7 @@ import ScenarioBriefingPage from "./pages/ScenarioBriefing/ScenarioBriefingPage"
 import ConsultationPage from "./pages/Consultation/ConsultationPage";
 import RecommendationPage from "./pages/Recommendation/RecommendationPage";
 import AssessmentLoadingPage from "./pages/AssessmentLoading/AssessmentLoadingPage";
+import ResultsPage from "./pages/Results/ResultsPage";
 
 // Demo-only check. The real backend must still verify every request.
 function RequireUser() {
@@ -35,8 +36,9 @@ export default function App() {
       />
       <Route
         path="/consultation/:sessionId/assessing"
-                element={<AssessmentLoadingPage />}
+              element={<AssessmentLoadingPage />}
       />
+      <Route path="/results/:sessionId" element={<ResultsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
