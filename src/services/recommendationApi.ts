@@ -41,12 +41,10 @@ export async function submitRecommendation(
   if (!payload.decision || !payload.reasoning.trim()) {
     throw new Error("Please complete both recommendation fields.");
   }
-
-    if (USE_MOCK_DATA) {
+  if (USE_MOCK_DATA) {
     await new Promise((resolve) => window.setTimeout(resolve, 600));
-    markMockSessionSubmitted(sessionId);
+    markMockSessionSubmitted(sessionId, payload.decision);
 
-    
     return {
       sessionId,
       assessmentId: `mock-assessment-${sessionId}`,
