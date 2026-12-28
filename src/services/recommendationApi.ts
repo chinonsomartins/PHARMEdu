@@ -62,7 +62,10 @@ export async function submitRecommendation(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        decision: payload.decision,
+        reasoning: payload.reasoning.trim(),
+      }),
     }
   );
 
