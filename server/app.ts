@@ -240,7 +240,9 @@ try {
     content,
   );
 
-  const response = await bedrock.send(
+  const response = process.env.PATIENT_STUB === '1'
+    ? { output: { message: { content: [{ text: "I'm not sure, I don't remember." }] } } }
+    : await bedrock.send(
     new ConverseCommand({
       modelId: MODEL_ID,
       system: [{ text: systemPrompt }],
@@ -291,9 +293,9 @@ app.post('/api/sessions/:id/recommendation', async (c) => {
   const token = getCookie(c, `guest_${id}`);
   if (!token) return c.json({ error: 'Session not found' }, 404);
 
-  const body = await c.req.json<{ decision?: string; reasoning?: string }>().catch(() => null);
-  const decision = body?.decision ?? '';
-  const reasoning = typeof body?.reasoning === 'string' ? body.reasoning.trim() : '';
+  const body = await c.req.json<{ recommendation?: { decision?: string; reason?: string } }>().catch(() => null);
+  const decision = body?.recommendation?.decision ?? '';
+  const reasoning = body?.recommendation?.reason?.trim() ?? '';
   if (!DECISIONS.includes(decision) || !reasoning || reasoning.length > 2000) {
     return c.json({ error: 'Invalid recommendation' }, 400);
   }
@@ -309,7 +311,22 @@ app.post('/api/sessions/:id/recommendation', async (c) => {
   }
   if (!data) return c.json({ error: 'Session not found or already submitted' }, 409);
 
-  return c.json({ submissionId: id, sessionId: id, status: 'submitted' }, 201);
+    return c.json({ sessionId: id, assessmentId: id, sessionStatus: 'submitted', submittedAt: now }, 201);
+});
+
+app.get('/api/sessions/:id/transcript', async (c) => {
+  const id = c.req.param('id');
+  const token = getCookie(c, `guest_${id}`);
+  if (!token) return c.json({ error: 'Session not found' }, 404);
+
+  const session = await db.from('sessions').select('id')
+    .eq('id', id).eq('guest_token_hash', hash(token)).maybeSingle();
+  if (session.error || !session.data) return c.json({ error: 'Session not found' }, 404);
+
+  const messages = await db.from('messages').select('id, sender, content, created_at')
+    .eq('session_id', id).order('sequence_number', { ascending: true });
+  if (messages.error) return c.json({ error: 'Could not load messages' }, 500);
+  return c.json({ messages: (messages.data ?? []).map(toChat) });
 });
 
 serve({ fetch: app.fetch, port: Number(process.env.PORT) || 3000 });
