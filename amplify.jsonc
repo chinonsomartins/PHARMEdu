@@ -3,7 +3,7 @@
   "env": { "production": {}, "preview": {} },
   "deploy": {
     "install": "npm ci",
-    "build": "VITE_USE_MOCK_DATA=false VITE_API_BASE_URL= https://preview-ba67--pharmedu.amplify.app npm run build && npm run build:server && npx -y @aws-amplifygen3/adapter-nodejs@1.0.0 build --entrypoint server/index.mjs --route /api --static-dir dist",
+    "build": "VITE_USE_MOCK_DATA=false VITE_API_BASE_URL=https://preview-ba67--pharmedu.amplify.app npm run build && npm run build:server && npx -y @aws-amplifygen3/adapter-nodejs@1.0.0 build --entrypoint server/index.mjs --route /api --static-dir dist",
     "output_directory": ".amplify"
   },
   "spa_fallback": "/index.html",
