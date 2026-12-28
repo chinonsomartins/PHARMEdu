@@ -3222,12 +3222,6 @@ body,
    Applies to every page in the application
 ========================================= */
 
-@media (min-width: 901px) {
-  html {
-    zoom: 0.8;
-  }
-}
-
 
 /* =========================================
    PHARMEDU - RECOMMENDATION PAGE
@@ -3945,4 +3939,48 @@ body,
 
 .scenario-card--disabled {
   opacity: 0.6;
+}
+/* Welcome and Login: centred when they fit, scroll only if they cannot */
+.welcome-screen,
+.login-screen {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.welcome-content,
+.login-content {
+  max-height: none;
+}
+
+body,
+#root {
+  overflow: visible;
+}
+
+/* The smaller 80% look, without zooming the whole browser page */
+@media (min-width: 901px) {
+  .welcome-content,
+  .login-content,
+  :is(.dashboard-screen, .briefing-screen, .consultation-screen,
+      .recommendation-screen, .assessment-screen, .results-screen)
+  > :is(header, section, footer) {
+    zoom: 0.8;
+  }
+}
+
+/* Short screens: tighten Login a little more so it fits */
+@media (min-width: 901px) and (max-height: 660px) {
+  .login-content {
+    zoom: 0.74;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 760px) {
+  .login-content {
+    zoom: 0.85;
+    padding-top: 50px;
+  }
 }
