@@ -8,10 +8,11 @@ import {
   Send,
   Volume2,
   VolumeX,
-  X,
+ 
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import PharmacyScene from "./PharmacyScene";
+import ChatPanel from "./ChatPanel";
 import {
   getSession,
   sendMessage,
@@ -233,21 +234,16 @@ export default function PharmacyPage() {
       </header>
 
       {chatOpen && (
-        <aside className="pharmacy-chat" aria-label="Consultation chat">
-          <button aria-label="Close chat" onClick={() => setChatOpen(false)}>
-            <X size={18} />
-          </button>
-          <button onClick={() => { setMuted(false); setReplay((n) => n + 1); }}>
-            <Volume2 size={16} /> Hear again
-          </button>
-          {messages.map((m) => (
-            <p key={m.messageId} className={`pharmacy-line pharmacy-line--${m.role}`}>
-              <strong>{m.role === "learner" ? "You" : "Patient"}</strong>
-              {m.content}
-            </p>
-          ))}
-        </aside>
-      )}
+  <ChatPanel
+    messages={messages}
+    submitted={isSubmitted}
+    onClose={() => setChatOpen(false)}
+    onReplay={() => {
+      setMuted(false);
+      setReplay((n) => n + 1);
+    }}
+  />
+)}
 
       <footer className="pharmacy-controls">
         {notice && <p role="alert">{notice}</p>}
