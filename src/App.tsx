@@ -1,9 +1,10 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import WelcomePage from "./pages/Welcome/WelcomePage";
 import LoginPage from "./pages/Login/LoginPage";
 import DashboardPage from "./pages/Dashboard/DashboardPage";
 import ScenarioBriefingPage from "./pages/ScenarioBriefing/ScenarioBriefingPage";
-import ConsultationPage from "./pages/Consultation/ConsultationPage";
+const PharmacyPage = lazy(() => import("./pages/Pharmacy/PharmacyPage"));
 import RecommendationPage from "./pages/Recommendation/RecommendationPage";
 import AssessmentLoadingPage from "./pages/AssessmentLoading/AssessmentLoadingPage";
 import ResultsPage from "./pages/Results/ResultsPage";
@@ -28,7 +29,11 @@ export default function App() {
       />
       <Route
         path="/consultation/:sessionId"
-        element={<ConsultationPage />}
+        element={
+  <Suspense fallback={<main className="briefing-screen">Opening the pharmacy...</main>}>
+    <PharmacyPage />
+  </Suspense>
+}
       />
       <Route
         path="/recommendation/:sessionId"

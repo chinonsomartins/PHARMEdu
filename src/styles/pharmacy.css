@@ -1,0 +1,21 @@
+.pharmacy-screen { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #59b5f3; color: #071f68; }
+.pharmacy-screen > div:first-of-type { position: absolute !important; inset: 0; }
+.pharmacy-screen button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 999px; padding: 10px 14px; background: #fff; color: #071f68; font-weight: 700; cursor: pointer; }
+.pharmacy-screen button:disabled { opacity: 0.5; cursor: default; }
+.pharmacy-screen button.pharmacy-primary { background: #0755bd; color: #fff; }
+.pharmacy-top { position: absolute; z-index: 10; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+.pharmacy-bubble { width: max-content; max-width: min(260px, 70vw); padding: 10px 14px; border-radius: 18px; background: #fff; color: #071f68; font-weight: 700; font-size: 14px; text-align: center; box-shadow: 0 8px 22px rgba(7, 31, 104, 0.25); }
+.pharmacy-controls { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.pharmacy-controls p { margin: 0 auto 8px; max-width: 620px; padding: 8px 12px; border-radius: 12px; background: #fff7d6; font-weight: 700; }
+.pharmacy-controls form { display: flex; gap: 8px; align-items: center; max-width: 620px; margin: 0 auto; }
+.pharmacy-controls input { flex: 1; min-width: 0; padding: 12px 16px; border: 2px solid #0755bd; border-radius: 999px; font: inherit; color: #071f68; background: #fff; }
+.pharmacy-screen button.pharmacy-mic { width: 52px; height: 52px; padding: 0; background: #0755bd; color: #fff; }
+.pharmacy-screen button.pharmacy-mic--on { background: #c0264b; }
+.pharmacy-chat { position: absolute; z-index: 11; top: 64px; right: 12px; bottom: 92px; width: min(340px, calc(100% - 24px)); overflow-y: auto; padding: 12px; border-radius: 20px; background: rgba(255, 255, 255, 0.97); }
+.pharmacy-chat > button { float: right; }
+.pharmacy-line { clear: both; margin: 0 0 10px; padding: 9px 12px; border-radius: 14px; background: #e3f2ff; }
+.pharmacy-line strong { display: block; font-size: 12px; color: #0755bd; }
+.pharmacy-line--learner { background: #f1f5fb; }
+.pharmacy-top button, .pharmacy-controls button { box-shadow: 0 6px 16px rgba(7, 31, 104, 0.22); }
+.pharmacy-controls form { padding: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 10px 28px rgba(7, 31, 104, 0.25); }
+@media (max-width: 480px) { .pharmacy-controls form { gap: 5px; padding: 7px; } .pharmacy-controls button { padding: 9px; } }
