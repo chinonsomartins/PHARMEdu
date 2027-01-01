@@ -8,11 +8,11 @@ import {
   Send,
   Volume2,
   VolumeX,
- 
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import PharmacyScene from "./PharmacyScene";
 import ChatPanel from "./ChatPanel";
+import CareOverlay from "./CareOverlay";
 import {
   getSession,
   sendMessage,
@@ -24,6 +24,7 @@ import "../../styles/pharmacy.css";
 type Recognition = {
   lang: string;
   interimResults: boolean;
+  maxAlternatives: number;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -36,6 +37,17 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: new () => Recognition;
 };
 
+// Words we expect to hear. Add your drug names here.
+const pharmacyTerms = /paracetamol|ibuprofen|aspirin|diclofenac|codeine|tramadol|artemether|lumefantrine|amoxicillin|penicillin|allerg|nausea|vomit|neck stiff|analgesi|dosage|medication/gi;
+
+// From the browser's own guesses, keep the one with the most pharmacy words
+function bestGuess(result: ArrayLike<{ transcript: string }>) {
+  const score = (text: string) => text.match(pharmacyTerms)?.length ?? 0;
+  return Array.from(result, (guess) => guess.transcript).reduce((best, text) =>
+    score(text) > score(best) ? text : best
+  );
+}
+
 const voiceErrors: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it beside the address bar.",
   "service-not-allowed": "This browser does not allow voice typing. Try Chrome or Edge.",
@@ -44,14 +56,25 @@ const voiceErrors: Record<string, string> = {
   "no-speech": "I did not hear anything. Tap the mic and try again.",
 };
 
+// Set to match the patient in the scenario
+const PATIENT_SEX: "male" | "female" = "female";
+
 function patientVoice() {
   const english = window.speechSynthesis
     .getVoices()
     .filter((voice) => voice.lang.startsWith("en"));
+  const names =
+    PATIENT_SEX === "female"
+      ? /ezinne|aria|jenny|sonia|libby|zira|uk english female/i
+      : /abeo|guy|ryan|william|david|uk english male/i;
+  const matches = english.filter((voice) => names.test(voice.name));
+  const natural = matches.filter((voice) => /natural/i.test(voice.name));
+
   return (
-    english.find((voice) =>
-      /female|aria|jenny|zira|samantha|ezinne/i.test(voice.name)
-    ) ?? english[0]
+    natural.find((voice) => voice.lang === "en-NG") ??
+    natural[0] ??
+    matches[0] ??
+    english[0]
   );
 }
 
@@ -85,6 +108,10 @@ export default function PharmacyPage() {
   const [arrived, setArrived] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  // Remembered so a refresh cannot reopen an ended consultation
+  const [ended, setEnded] = useState(
+    () => sessionStorage.getItem(`pharmedu_ended_${sessionId}`) === "yes"
+  );
   const [notice, setNotice] = useState("");
   const [muted, setMuted] = useState(false);
   const [replay, setReplay] = useState(0);
@@ -92,6 +119,7 @@ export default function PharmacyPage() {
 
   const isActive = status === "active";
   const isSubmitted = status === "submitted" || status === "completed";
+  const finished = status !== null && (isSubmitted || (ended && isActive));
   const lastReply = [...messages].reverse().find((m) => m.role === "patient");
   const speech = sending ? "..." : lastReply?.content ?? "";
 
@@ -114,7 +142,7 @@ export default function PharmacyPage() {
 
   // Read each patient reply aloud using the browser's own voices
   useEffect(() => {
-    if (!arrived || !lastReply || muted || !("speechSynthesis" in window)) return;
+    if (!arrived || !lastReply || muted || finished || !("speechSynthesis" in window)) return;
     const timer = window.setTimeout(() => {
       const utterance = new SpeechSynthesisUtterance(lastReply.content);
       const voice = patientVoice();
@@ -130,7 +158,7 @@ export default function PharmacyPage() {
       window.speechSynthesis.cancel();
       setTalking(false);
     };
-  }, [arrived, lastReply?.messageId, muted, replay]);
+  }, [arrived, lastReply?.messageId, muted, replay, finished]);
 
   useEffect(() => () => recognition.current?.abort(), []);
 
@@ -167,9 +195,10 @@ export default function PharmacyPage() {
     const rec = new Api();
     rec.lang = "en-NG";
     rec.interimResults = true;
+    rec.maxAlternatives = 5;
     rec.onresult = (e) => {
       heard = true;
-      setInput(Array.from(e.results, (result) => result[0].transcript).join(""));
+      setInput(Array.from(e.results, bestGuess).join(""));
     };
     rec.onerror = (e) => {
       failed = true;
@@ -218,32 +247,28 @@ export default function PharmacyPage() {
         <button onClick={() => navigate("/dashboard")}>
           <ArrowLeft size={18} /> Dashboard
         </button>
-        {(isActive || isSubmitted) && (
+        {isActive && (
           <button
             className="pharmacy-primary"
             disabled={sending}
-            onClick={() =>
-              isSubmitted
-                ? navigate(`/consultation/${sessionId}/assessing`)
-                : setConfirmEnd(true)
-            }
+            onClick={() => setConfirmEnd(true)}
           >
-            {isSubmitted ? "Continue to assessment" : "End consultation"}
+            End consultation
           </button>
         )}
       </header>
 
-      {chatOpen && (
-  <ChatPanel
-    messages={messages}
-    submitted={isSubmitted}
-    onClose={() => setChatOpen(false)}
-    onReplay={() => {
-      setMuted(false);
-      setReplay((n) => n + 1);
-    }}
-  />
-)}
+      {chatOpen && !finished && (
+        <ChatPanel
+          messages={messages}
+          submitted={isSubmitted}
+          onClose={() => setChatOpen(false)}
+          onReplay={() => {
+            setMuted(false);
+            setReplay((n) => n + 1);
+          }}
+        />
+      )}
 
       <footer className="pharmacy-controls">
         {notice && <p role="alert">{notice}</p>}
@@ -290,7 +315,11 @@ export default function PharmacyPage() {
 
     </main>
 
-      {confirmEnd && (
+      {finished && sessionId && (
+        <CareOverlay sessionId={sessionId} submitted={isSubmitted} />
+      )}
+
+      {confirmEnd && !finished && (
         <div className="end-consultation-overlay">
           <div
             className="end-consultation-dialog"
@@ -304,7 +333,7 @@ export default function PharmacyPage() {
             <h2 id="end-consultation-title">End consultation?</h2>
             <p>
               Are you sure you want to finish speaking with this patient and
-              proceed to your care recommendation?
+              proceed to your care recommendation? You will not be able to return to the conversation.
             </p>
             <div className="end-consultation-actions">
               <button className="cancel-consultation-button" onClick={() => setConfirmEnd(false)}>
@@ -312,7 +341,14 @@ export default function PharmacyPage() {
               </button>
               <button
                 className="confirm-consultation-button"
-                onClick={() => navigate(`/recommendation/${sessionId}`)}
+                onClick={() => {
+                  recognition.current?.abort();
+                  window.speechSynthesis?.cancel();
+                  sessionStorage.setItem(`pharmedu_ended_${sessionId}`, "yes");
+                  setChatOpen(false);
+                  setConfirmEnd(false);
+                  setEnded(true);
+                }}
               >
                 Yes, End Consultation
               </button>

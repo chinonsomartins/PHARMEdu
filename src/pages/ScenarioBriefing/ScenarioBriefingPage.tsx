@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
     ArrowLeft,
@@ -15,6 +14,7 @@ import BrandMark from "../../components/BrandMark";
 import { getScenarios } from "../../services/scenariosApi";
 import type { ScenarioSummary } from "../../data/scenarios";
 import { startSession } from "../../services/consultationApi";
+import "../../styles/motion.css";
 
 function FloatingDecor() {
   return <div className="dashboard-decor" aria-hidden="true">
@@ -206,7 +206,6 @@ export default function ScenarioBriefingPage() {
                         </div>
                     </div>
 
-                    
                     <p className="briefing-description">
                         {scenario.introduction}
                     </p>

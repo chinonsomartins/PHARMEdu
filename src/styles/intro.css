@@ -1,0 +1,61 @@
+/* Entrance animations for the Welcome and Login pages */
+.welcome-screen .welcome-content,
+.login-screen .login-content { animation: none; }
+
+/* Welcome: logo drops in, then the words and button rise up */
+.welcome-screen .brand-icon-wrap { animation: intro-drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.welcome-screen .brand-wordmark { animation: intro-left 0.7s 0.45s ease-out both; }
+.welcome-screen .welcome-tagline { animation: intro-right 0.7s 0.75s ease-out both; }
+.welcome-screen .welcome-actions { animation: intro-up 0.6s 1.05s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.welcome-screen .welcome-footnote { animation: intro-fade 0.8s 1.5s ease-out both; }
+.welcome-screen .button-arrow { animation: intro-nudge 1.4s 2s ease-in-out infinite; }
+
+/* Login: card slides up, then each part follows */
+.login-screen .back-pill { animation: intro-left 0.6s ease-out both; }
+.login-screen .brand-lockup { animation: intro-drop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.login-screen .login-card { animation: intro-card 0.8s 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.login-screen .login-heading { animation: intro-up 0.5s 0.5s ease-out both; }
+.login-screen .auth-tabs { animation: intro-up 0.5s 0.6s ease-out both; }
+.login-screen .login-form > * { animation: intro-left 0.5s ease-out both; animation-delay: 0.7s; }
+.login-screen .login-form > :nth-child(2) { animation-delay: 0.8s; }
+.login-screen .login-form > :nth-child(3) { animation-delay: 0.9s; }
+.login-screen .login-form > :nth-child(4) { animation-delay: 1s; }
+.login-screen .login-form > :nth-child(n + 5) { animation-delay: 1.1s; }
+.login-screen .or-divider,
+.login-screen .guest-button,
+.login-screen .back-to-welcome { animation: intro-fade 0.6s 1.2s ease-out both; }
+
+@keyframes intro-drop { from { opacity: 0; translate: 0 -140px; scale: 0.6; } }
+@keyframes intro-left { from { opacity: 0; translate: -60px 0; } }
+@keyframes intro-right { from { opacity: 0; translate: 60px 0; } }
+@keyframes intro-up { from { opacity: 0; translate: 0 30px; } }
+@keyframes intro-card { from { opacity: 0; translate: 0 90px; scale: 0.94; } }
+@keyframes intro-fade { from { opacity: 0; } }
+@keyframes intro-nudge { 50% { translate: 7px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen *,
+  .login-screen * { animation: none !important; }
+}
+
+/* Dashboard: same design, with entrance animations */
+.dashboard-screen .dashboard-content { animation: none; }
+.dashboard-screen .dashboard-nav { animation: intro-left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.dashboard-screen .dashboard-hero-icon { animation: intro-drop 0.9s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) both, intro-float 3s 1.2s ease-in-out infinite; }
+.dashboard-screen .dashboard-hero h1 { animation: intro-up 0.6s 0.45s ease-out both; }
+.dashboard-screen .dashboard-hero p { animation: intro-up 0.6s 0.6s ease-out both; }
+.dashboard-screen .scenario-section-heading { animation: intro-left 0.6s 0.75s ease-out both; }
+.dashboard-screen .scenario-card { animation: intro-card 0.8s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; transition: translate 0.25s, box-shadow 0.25s; }
+.dashboard-screen .scenario-card:hover { translate: 0 -6px; box-shadow: 0 22px 42px rgba(7, 31, 104, 0.22); }
+.dashboard-screen .scenario-artwork { animation: intro-left 0.7s 1.2s ease-out both; }
+.dashboard-screen .scenario-copy { animation: intro-up 0.6s 1.35s ease-out both; }
+.dashboard-screen .scenario-action-wrap { animation: intro-right 0.6s 1.5s ease-out both; }
+.dashboard-screen .coming-soon-banner { animation: intro-up 0.7s 1.6s ease-out both; }
+.dashboard-screen .coming-soon-icon { animation: intro-beat 2.4s 2.3s ease-in-out infinite; }
+
+@keyframes intro-float { 50% { translate: 0 -8px; } }
+@keyframes intro-beat { 50% { scale: 1.14; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-screen * { animation: none !important; }
+}
